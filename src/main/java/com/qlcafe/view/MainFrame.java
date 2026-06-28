@@ -1,4 +1,87 @@
 package com.qlcafe.view;
 
-public class MainFrame {
+import com.qlcafe.view.menu.DoUongPanel;
+import com.qlcafe.view.menu.LoaiDoUongPanel;
+import com.qlcafe.view.table.BanCafePanel;
+import com.qlcafe.view.employee.NhanVienPanel;
+import com.qlcafe.view.pos.POSPanel;
+import com.qlcafe.view.bill.HoaDonPanel;
+import com.qlcafe.view.bill.LichSuHoaDonPanel;
+import com.qlcafe.view.revenue.DoanhThuPanel;
+import com.qlcafe.controller.DangNhapController;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class MainFrame extends JFrame {
+
+    private JPanel contentPanel;
+
+    public MainFrame() {
+        initUI();
+    }
+
+    private void initUI() {
+        setTitle("Quản lý quán cafe");
+        setSize(1100, 700);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        JPanel menuPanel = new JPanel();
+        menuPanel.setLayout(new GridLayout(9, 1, 5, 5));
+        menuPanel.setPreferredSize(new Dimension(220, 0));
+
+        JButton btnDoUong = new JButton("Quản lý món");
+        JButton btnLoaiDoUong = new JButton("Quản lý loại món");
+        JButton btnBan = new JButton("Quản lý bàn");
+        JButton btnNhanVien = new JButton("Quản lý nhân viên");
+        JButton btnPOS = new JButton("Bán hàng/POS");
+        JButton btnHoaDon = new JButton("Hóa đơn");
+        JButton btnLichSu = new JButton("Lịch sử hóa đơn");
+        JButton btnDoanhThu = new JButton("Thống kê");
+        JButton btnDangXuat = new JButton("Đăng xuất");
+
+        menuPanel.add(btnDoUong);
+        menuPanel.add(btnLoaiDoUong);
+        menuPanel.add(btnBan);
+        menuPanel.add(btnNhanVien);
+        menuPanel.add(btnPOS);
+        menuPanel.add(btnHoaDon);
+        menuPanel.add(btnLichSu);
+        menuPanel.add(btnDoanhThu);
+        menuPanel.add(btnDangXuat);
+
+        contentPanel = new JPanel(new BorderLayout());
+
+        add(menuPanel, BorderLayout.WEST);
+        add(contentPanel, BorderLayout.CENTER);
+
+        btnDoUong.addActionListener(e -> showPanel(new DoUongPanel()));
+        btnLoaiDoUong.addActionListener(e -> showPanel(new LoaiDoUongPanel()));
+        btnBan.addActionListener(e -> showPanel(new BanCafePanel()));
+        btnNhanVien.addActionListener(e -> showPanel(new NhanVienPanel()));
+        btnPOS.addActionListener(e -> showPanel(new POSPanel()));
+        btnHoaDon.addActionListener(e -> showPanel(new HoaDonPanel()));
+        btnLichSu.addActionListener(e -> showPanel(new LichSuHoaDonPanel()));
+        btnDoanhThu.addActionListener(e -> showPanel(new DoanhThuPanel()));
+
+        btnDangXuat.addActionListener(e -> {
+            dispose();
+
+            LoginFrame loginFrame = new LoginFrame();
+            new DangNhapController(loginFrame);
+            loginFrame.setVisible(true);
+        });
+
+
+        showPanel(new DoUongPanel());
+    }
+
+    private void showPanel(JPanel panel) {
+        contentPanel.removeAll();
+        contentPanel.add(panel, BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
 }

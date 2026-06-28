@@ -1,4 +1,11 @@
 package com.qlcafe.view.menu;
 
-public class LoaiDoUongPanel {
+import javax.swing.*;
+
+public class LoaiDoUongPanel extends JPanel {
+
+    public LoaiDoUongPanel() {
+        add(new JLabel("Quản lý loại đồ uống"));
+    }
+
 }

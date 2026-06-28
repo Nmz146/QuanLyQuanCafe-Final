@@ -1,4 +1,11 @@
 package com.qlcafe.view.employee;
 
-public class NhanVienPanel {
+import javax.swing.*;
+
+public class NhanVienPanel extends JPanel {
+
+    public NhanVienPanel() {
+        add(new JLabel("Quản lý nhân viên"));
+    }
+
 }

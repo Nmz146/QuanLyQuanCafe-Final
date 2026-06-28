@@ -1,4 +1,11 @@
 package com.qlcafe.view.bill;
 
-public class HoaDonPanel {
+import javax.swing.*;
+
+public class HoaDonPanel extends JPanel {
+
+    public HoaDonPanel() {
+        add(new JLabel("Hóa đơn"));
+    }
+
 }

@@ -1,4 +1,11 @@
 package com.qlcafe.view.bill;
 
-public class LichSuHoaDonPanel {
+import javax.swing.*;
+
+public class LichSuHoaDonPanel extends JPanel {
+
+    public LichSuHoaDonPanel() {
+        add(new JLabel("Lịch sử hóa đơn"));
+    }
+
 }
