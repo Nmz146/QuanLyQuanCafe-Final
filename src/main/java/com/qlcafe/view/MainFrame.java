@@ -9,6 +9,7 @@ import com.qlcafe.view.bill.HoaDonPanel;
 import com.qlcafe.view.bill.LichSuHoaDonPanel;
 import com.qlcafe.view.revenue.DoanhThuPanel;
 import com.qlcafe.controller.DangNhapController;
+import com.qlcafe.view.bill.ThanhToanPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -41,6 +42,7 @@ public class MainFrame extends JFrame {
         JButton btnLichSu = new JButton("Lịch sử hóa đơn");
         JButton btnDoanhThu = new JButton("Thống kê");
         JButton btnDangXuat = new JButton("Đăng xuất");
+        JButton btnThanhToan = new JButton("Thanh toán");
 
         menuPanel.add(btnDoUong);
         menuPanel.add(btnLoaiDoUong);
@@ -51,6 +53,7 @@ public class MainFrame extends JFrame {
         menuPanel.add(btnLichSu);
         menuPanel.add(btnDoanhThu);
         menuPanel.add(btnDangXuat);
+        menuPanel.add(btnThanhToan);
 
         contentPanel = new JPanel(new BorderLayout());
 
@@ -65,6 +68,7 @@ public class MainFrame extends JFrame {
         btnHoaDon.addActionListener(e -> showPanel(new HoaDonPanel()));
         btnLichSu.addActionListener(e -> showPanel(new LichSuHoaDonPanel()));
         btnDoanhThu.addActionListener(e -> showPanel(new DoanhThuPanel()));
+        btnThanhToan.addActionListener(e -> showPanel(new ThanhToanPanel()));
 
         btnDangXuat.addActionListener(e -> {
             dispose();
