@@ -1,4 +1,4 @@
 package com.qlcafe.dao;
 
-public class BanDAO {
+public class VaiTroDAO {
 }

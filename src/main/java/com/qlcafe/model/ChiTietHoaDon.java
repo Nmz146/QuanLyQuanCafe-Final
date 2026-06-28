@@ -1,4 +1,4 @@
 package com.qlcafe.model;
 
-public class ThucDon {
+public class ChiTietHoaDon {
 }

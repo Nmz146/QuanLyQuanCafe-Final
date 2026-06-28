@@ -1,4 +1,4 @@
 package com.qlcafe.view.menu;
 
-public class ThucDonPanel {
+public class LoaiDoUongPanel {
 }

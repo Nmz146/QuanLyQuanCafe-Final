@@ -1,4 +1,5 @@
 package com.qlcafe.model;
 
-public class Ban {
+public class DoanhThu
+{
 }

@@ -1,4 +1,4 @@
 package com.qlcafe.dao;
 
-public class BillDAO {
+public class HoaDonDAO {
 }
