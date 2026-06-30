@@ -13,6 +13,7 @@ import com.qlcafe.view.bill.ThanhToanPanel;
 import com.qlcafe.controller.DoUongController;
 import com.qlcafe.controller.LoaiDoUongController;
 import com.qlcafe.controller.BanCafeController;
+import com.qlcafe.controller.NhanVienController;
 import javax.swing.*;
 import java.awt.*;
 
@@ -80,7 +81,12 @@ public class MainFrame extends JFrame {
             new BanCafeController(panel);
             showPanel(panel);
         });
-        btnNhanVien.addActionListener(e -> showPanel(new NhanVienPanel()));
+        //btnNhanVien.addActionListener(e -> showPanel(new NhanVienPanel()));
+        btnNhanVien.addActionListener(e -> {
+            NhanVienPanel panel = new NhanVienPanel();
+            new NhanVienController(panel);
+            showPanel(panel);
+        });
         btnPOS.addActionListener(e -> showPanel(new POSPanel()));
         btnHoaDon.addActionListener(e -> showPanel(new HoaDonPanel()));
         btnLichSu.addActionListener(e -> showPanel(new LichSuHoaDonPanel()));

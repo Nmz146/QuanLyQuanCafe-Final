@@ -80,16 +80,16 @@ public class NhanVienPanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.SOUTH);
 
-        btnThem.addActionListener(e -> themNhanVien());
-        btnSua.addActionListener(e -> suaNhanVien());
-        btnXoa.addActionListener(e -> xoaNhanVien());
-        btnLamMoi.addActionListener(e -> lamMoi());
-
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                hienThiDongDuocChon();
-            }
-        });
+//        btnThem.addActionListener(e -> themNhanVien());
+//        btnSua.addActionListener(e -> suaNhanVien());
+//        btnXoa.addActionListener(e -> xoaNhanVien());
+//        btnLamMoi.addActionListener(e -> lamMoi());
+//
+//        table.getSelectionModel().addListSelectionListener(e -> {
+//            if (!e.getValueIsAdjusting()) {
+//                hienThiDongDuocChon();
+//            }
+//        });
     }
 
     private void loadFakeData() {
@@ -186,4 +186,20 @@ public class NhanVienPanel extends JPanel {
         txtChucVu.setText(tableModel.getValueAt(row, 6).toString());
         cboTrangThai.setSelectedItem(tableModel.getValueAt(row, 7).toString());
     }
+    public JTextField getTxtMaNV() { return txtMaNV; }
+    public JTextField getTxtHoTen() { return txtHoTen; }
+    public JTextField getTxtSoDienThoai() { return txtSoDienThoai; }
+    public JTextField getTxtEmail() { return txtEmail; }
+    public JTextField getTxtChucVu() { return txtChucVu; }
+
+    public JComboBox<String> getCboGioiTinh() { return cboGioiTinh; }
+    public JComboBox<String> getCboTrangThai() { return cboTrangThai; }
+
+    public JButton getBtnThem() { return btnThem; }
+    public JButton getBtnSua() { return btnSua; }
+    public JButton getBtnXoa() { return btnXoa; }
+    public JButton getBtnLamMoi() { return btnLamMoi; }
+
+    public JTable getTable() { return table; }
+    public DefaultTableModel getTableModel() { return tableModel; }
 }
