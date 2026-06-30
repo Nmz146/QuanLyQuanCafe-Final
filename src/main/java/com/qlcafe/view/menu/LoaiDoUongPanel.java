@@ -47,16 +47,16 @@ public class LoaiDoUongPanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.SOUTH);
 
-        btnThem.addActionListener(e -> themLoai());
-        btnSua.addActionListener(e -> suaLoai());
-        btnXoa.addActionListener(e -> xoaLoai());
-        btnLamMoi.addActionListener(e -> lamMoi());
-
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                hienThiDongDuocChon();
-            }
-        });
+//        btnThem.addActionListener(e -> themLoai());
+//        btnSua.addActionListener(e -> suaLoai());
+//        btnXoa.addActionListener(e -> xoaLoai());
+//        btnLamMoi.addActionListener(e -> lamMoi());
+//
+//        table.getSelectionModel().addListSelectionListener(e -> {
+//            if (!e.getValueIsAdjusting()) {
+//                hienThiDongDuocChon();
+//            }
+//        });
     }
 
     private void loadFakeData() {
@@ -133,4 +133,31 @@ public class LoaiDoUongPanel extends JPanel {
 
         txtTenLoai.setText(tableModel.getValueAt(row, 1).toString());
     }
+public JTextField getTxtTenLoai() {
+    return txtTenLoai;
+}
+
+public JButton getBtnThem() {
+    return btnThem;
+}
+
+public JButton getBtnSua() {
+    return btnSua;
+}
+
+public JButton getBtnXoa() {
+    return btnXoa;
+}
+
+public JButton getBtnLamMoi() {
+    return btnLamMoi;
+}
+
+public JTable getTable() {
+    return table;
+}
+
+public DefaultTableModel getTableModel() {
+    return tableModel;
+}
 }

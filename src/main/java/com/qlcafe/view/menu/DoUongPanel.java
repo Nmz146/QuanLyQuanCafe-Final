@@ -199,11 +199,11 @@ public class DoUongPanel extends JPanel {
         scrollPane.setPreferredSize(new Dimension(0, 300));
 
         add(scrollPane, BorderLayout.SOUTH);
-        btnThem.addActionListener(e -> themDoUong());
-        btnSua.addActionListener(e -> suaDoUong());
-        btnXoa.addActionListener(e -> xoaDoUong());
-        btnLamMoi.addActionListener(e -> lamMoiForm());
-        btnTim.addActionListener(e -> timKiem());
+       // btnThem.addActionListener(e -> themDoUong());
+       // btnSua.addActionListener(e -> suaDoUong());
+       // btnXoa.addActionListener(e -> xoaDoUong());
+       // btnLamMoi.addActionListener(e -> lamMoiForm());
+       // btnTim.addActionListener(e -> timKiem());
 
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -216,5 +216,60 @@ public class DoUongPanel extends JPanel {
         tableModel.addRow(new Object[]{1, "CF01", "Cà phê sữa", "Cà phê", 25000, "Ly", "Đang bán"});
         tableModel.addRow(new Object[]{2, "TS01", "Trà sữa trân châu", "Trà sữa", 30000, "Ly", "Đang bán"});
         tableModel.addRow(new Object[]{3, "NE01", "Nước ép cam", "Nước ép", 35000, "Ly", "Đang bán"});
+    }
+    public JTextField getTxtMaMon() {
+        return txtMaMon;
+    }
+
+    public JTextField getTxtTenMon() {
+        return txtTenMon;
+    }
+
+    public JTextField getTxtDonGia() {
+        return txtDonGia;
+    }
+
+    public JTextField getTxtDonViTinh() {
+        return txtDonViTinh;
+    }
+
+    public JTextField getTxtTimKiem() {
+        return txtTimKiem;
+    }
+
+    public JComboBox<String> getCboLoaiDoUong() {
+        return cboLoaiDoUong;
+    }
+
+    public JComboBox<String> getCboTrangThai() {
+        return cboTrangThai;
+    }
+
+    public JButton getBtnThem() {
+        return btnThem;
+    }
+
+    public JButton getBtnSua() {
+        return btnSua;
+    }
+
+    public JButton getBtnXoa() {
+        return btnXoa;
+    }
+
+    public JButton getBtnLamMoi() {
+        return btnLamMoi;
+    }
+
+    public JButton getBtnTim() {
+        return btnTim;
+    }
+
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
     }
 }

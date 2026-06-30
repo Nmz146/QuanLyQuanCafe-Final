@@ -10,7 +10,8 @@ import com.qlcafe.view.bill.LichSuHoaDonPanel;
 import com.qlcafe.view.revenue.DoanhThuPanel;
 import com.qlcafe.controller.DangNhapController;
 import com.qlcafe.view.bill.ThanhToanPanel;
-
+import com.qlcafe.controller.DoUongController;
+import com.qlcafe.controller.LoaiDoUongController;
 import javax.swing.*;
 import java.awt.*;
 
@@ -60,8 +61,18 @@ public class MainFrame extends JFrame {
         add(menuPanel, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
-        btnDoUong.addActionListener(e -> showPanel(new DoUongPanel()));
-        btnLoaiDoUong.addActionListener(e -> showPanel(new LoaiDoUongPanel()));
+        //btnDoUong.addActionListener(e -> showPanel(new DoUongPanel()));
+        btnDoUong.addActionListener(e -> {
+            DoUongPanel panel = new DoUongPanel();
+            new DoUongController(panel);
+            showPanel(panel);
+        });
+        //btnLoaiDoUong.addActionListener(e -> showPanel(new LoaiDoUongPanel()));
+        btnLoaiDoUong.addActionListener(e -> {
+            LoaiDoUongPanel panel = new LoaiDoUongPanel();
+            new LoaiDoUongController(panel);
+            showPanel(panel);
+        });
         btnBan.addActionListener(e -> showPanel(new BanCafePanel()));
         btnNhanVien.addActionListener(e -> showPanel(new NhanVienPanel()));
         btnPOS.addActionListener(e -> showPanel(new POSPanel()));
@@ -79,7 +90,10 @@ public class MainFrame extends JFrame {
         });
 
 
-        showPanel(new DoUongPanel());
+        //showPanel(new DoUongPanel());
+        DoUongPanel defaultPanel = new DoUongPanel();
+        new DoUongController(defaultPanel);
+        showPanel(defaultPanel);
     }
 
     private void showPanel(JPanel panel) {
