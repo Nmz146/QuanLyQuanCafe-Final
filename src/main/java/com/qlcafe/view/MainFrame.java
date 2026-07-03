@@ -8,6 +8,7 @@ import com.qlcafe.view.pos.POSPanel;
 import com.qlcafe.view.bill.HoaDonPanel;
 import com.qlcafe.view.bill.LichSuHoaDonPanel;
 import com.qlcafe.view.revenue.DoanhThuPanel;
+import com.qlcafe.view.log.NhatKyHoatDongPanel;
 import com.qlcafe.controller.DangNhapController;
 import com.qlcafe.view.bill.ThanhToanPanel;
 import com.qlcafe.controller.DoUongController;
@@ -19,6 +20,7 @@ import com.qlcafe.controller.LichSuHoaDonController;
 import com.qlcafe.controller.NhanVienController;
 import com.qlcafe.controller.POSController;
 import com.qlcafe.controller.ThanhToanController;
+import com.qlcafe.controller.NhatKyHoatDongController;
 import javax.swing.*;
 import java.awt.*;
 
@@ -38,7 +40,7 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
 
         JPanel menuPanel = new JPanel();
-        menuPanel.setLayout(new GridLayout(9, 1, 5, 5));
+        menuPanel.setLayout(new GridLayout(0, 1, 5, 5));
         menuPanel.setPreferredSize(new Dimension(220, 0));
 
         JButton btnDoUong = new JButton("Quản lý món");
@@ -51,6 +53,7 @@ public class MainFrame extends JFrame {
         JButton btnDoanhThu = new JButton("Thống kê");
         JButton btnDangXuat = new JButton("Đăng xuất");
         JButton btnThanhToan = new JButton("Thanh toán");
+        JButton btnNhatKy = new JButton("Nhật ký hoạt động");
 
         menuPanel.add(btnDoUong);
         menuPanel.add(btnLoaiDoUong);
@@ -62,6 +65,7 @@ public class MainFrame extends JFrame {
         menuPanel.add(btnDoanhThu);
         menuPanel.add(btnDangXuat);
         menuPanel.add(btnThanhToan);
+        menuPanel.add(btnNhatKy);
 
         contentPanel = new JPanel(new BorderLayout());
 
@@ -119,11 +123,25 @@ public class MainFrame extends JFrame {
         });
 
         btnDangXuat.addActionListener(e -> {
-            dispose();
+            int confirm = JOptionPane.showConfirmDialog(
+                    this,
+                    "Bạn có chắc muốn đăng xuất không?",
+                    "Xác nhận đăng xuất",
+                    JOptionPane.YES_NO_OPTION
+            );
+            if (confirm == JOptionPane.YES_OPTION) {
+                dispose();
 
-            LoginFrame loginFrame = new LoginFrame();
-            new DangNhapController(loginFrame);
-            loginFrame.setVisible(true);
+                LoginFrame loginFrame = new LoginFrame();
+                new DangNhapController(loginFrame);
+                loginFrame.setVisible(true);
+            }
+        });
+        
+        btnNhatKy.addActionListener(e -> {
+            NhatKyHoatDongPanel panel = new NhatKyHoatDongPanel();
+            new NhatKyHoatDongController(panel);
+            showPanel(panel);
         });
 
 
