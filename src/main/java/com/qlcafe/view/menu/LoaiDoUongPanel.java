@@ -13,7 +13,7 @@ public class LoaiDoUongPanel extends JPanel {
 
     public LoaiDoUongPanel() {
         initUI();
-        loadFakeData();
+        // loadFakeData();
     }
 
     private void initUI() {

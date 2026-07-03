@@ -17,7 +17,7 @@ public class ThanhToanPanel extends JPanel {
 
     public ThanhToanPanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void initUI() {
@@ -60,9 +60,9 @@ public class ThanhToanPanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.SOUTH);
 
-        btnTinhTienThua.addActionListener(e -> tinhTienThua());
-        btnXacNhanThanhToan.addActionListener(e -> xacNhanThanhToan());
-        btnLamMoi.addActionListener(e -> lamMoi());
+//        btnTinhTienThua.addActionListener(e -> tinhTienThua());
+//        btnXacNhanThanhToan.addActionListener(e -> xacNhanThanhToan());
+//        btnLamMoi.addActionListener(e -> lamMoi());
     }
 
     private void loadFakeData() {
@@ -111,5 +111,40 @@ public class ThanhToanPanel extends JPanel {
     private void lamMoi() {
         txtTienKhachDua.setText("");
         lblTienThua.setText("Tiền thừa: 0 VNĐ");
+    }
+    public JComboBox<String> getCboHoaDon() {
+    return cboHoaDon;
+}
+
+public JTextField getTxtTienKhachDua() {
+        return txtTienKhachDua;
+    }
+
+    public JLabel getLblTongTien() {
+        return lblTongTien;
+    }
+
+    public JLabel getLblTienThua() {
+        return lblTienThua;
+    }
+
+    public JButton getBtnTinhTienThua() {
+        return btnTinhTienThua;
+    }
+
+    public JButton getBtnXacNhanThanhToan() {
+        return btnXacNhanThanhToan;
+    }
+
+    public JButton getBtnLamMoi() {
+        return btnLamMoi;
+    }
+
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
     }
 }

@@ -1,30 +1,54 @@
 package com.qlcafe.controller;
 
+import com.qlcafe.dao.LoaiDoUongDAO;
+import com.qlcafe.model.LoaiDoUong;
 import com.qlcafe.view.menu.LoaiDoUongPanel;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.util.List;
 
 public class LoaiDoUongController {
 
     private final LoaiDoUongPanel view;
+    private final LoaiDoUongDAO dao;
 
     public LoaiDoUongController(LoaiDoUongPanel view) {
         this.view = view;
+        this.dao = new LoaiDoUongDAO();
+
         initEvents();
+        loadData();
     }
 
     private void initEvents() {
         view.getBtnThem().addActionListener(e -> themLoai());
         view.getBtnSua().addActionListener(e -> suaLoai());
         view.getBtnXoa().addActionListener(e -> xoaLoai());
-        view.getBtnLamMoi().addActionListener(e -> lamMoi());
+        view.getBtnLamMoi().addActionListener(e -> {
+            lamMoi();
+            loadData();
+        });
 
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 hienThiDongDuocChon();
             }
         });
+    }
+
+    private void loadData() {
+        DefaultTableModel model = view.getTableModel();
+        model.setRowCount(0);
+
+        List<LoaiDoUong> danhSach = dao.getAll();
+
+        for (LoaiDoUong loai : danhSach) {
+            model.addRow(new Object[]{
+                    loai.getLoaiId(),
+                    loai.getTenLoai()
+            });
+        }
     }
 
     private void themLoai() {
@@ -35,10 +59,18 @@ public class LoaiDoUongController {
             return;
         }
 
-        DefaultTableModel model = view.getTableModel();
-        int id = model.getRowCount() + 1;
-        model.addRow(new Object[]{id, tenLoai});
-        lamMoi();
+        LoaiDoUong loai = new LoaiDoUong();
+        loai.setTenLoai(tenLoai);
+
+        boolean result = dao.insert(loai);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Thêm loại đồ uống thành công!");
+            loadData();
+            lamMoi();
+        } else {
+            JOptionPane.showMessageDialog(view, "Lỗi");
+        }
     }
 
     private void suaLoai() {
@@ -52,12 +84,27 @@ public class LoaiDoUongController {
         String tenLoai = view.getTxtTenLoai().getText().trim();
 
         if (tenLoai.isEmpty()) {
-            JOptionPane.showMessageDialog(view, "Tên loại không được rỗng!");
+            JOptionPane.showMessageDialog(view, "Tên loại không được để trống!");
             return;
         }
 
-        view.getTableModel().setValueAt(tenLoai, row, 1);
-        JOptionPane.showMessageDialog(view, "Cập nhật thành công!");
+        int loaiId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+
+        LoaiDoUong loai = new LoaiDoUong();
+        loai.setLoaiId(loaiId);
+        loai.setTenLoai(tenLoai);
+
+        boolean result = dao.update(loai);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Cập nhật loại đồ uống thành công!");
+            loadData();
+            lamMoi();
+        } else {
+            JOptionPane.showMessageDialog(view, "Lỗi");
+        }
     }
 
     private void xoaLoai() {
@@ -68,16 +115,30 @@ public class LoaiDoUongController {
             return;
         }
 
+        int loaiId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+
         int confirm = JOptionPane.showConfirmDialog(
                 view,
-                "Bạn có chắc muốn xóa loại này?",
+                "Bạn có chắc muốn xóa loại đồ uống này?",
                 "Xác nhận",
                 JOptionPane.YES_NO_OPTION
         );
 
         if (confirm == JOptionPane.YES_OPTION) {
-            view.getTableModel().removeRow(row);
-            lamMoi();
+            boolean result = dao.delete(loaiId);
+
+            if (result) {
+                JOptionPane.showMessageDialog(view, "Xóa loại đồ uống thành công!");
+                loadData();
+                lamMoi();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Xóa thất bại! Có thể loại này đang được sử dụng bởi món đồ uống."
+                );
+            }
         }
     }
 
@@ -89,10 +150,11 @@ public class LoaiDoUongController {
     private void hienThiDongDuocChon() {
         int row = view.getTable().getSelectedRow();
 
-        if (row == -1) return;
+        if (row == -1) {
+            return;
+        }
 
-        view.getTxtTenLoai().setText(
-                view.getTableModel().getValueAt(row, 1).toString()
-        );
+        String tenLoai = view.getTableModel().getValueAt(row, 1).toString();
+        view.getTxtTenLoai().setText(tenLoai);
     }
 }

@@ -19,9 +19,8 @@ public class POSPanel extends JPanel {
 
     public POSPanel() {
         initUI();
-        chuyenBan();
+        
     }
-
     private void initUI() {
         setLayout(new BorderLayout(10, 10));
 
@@ -31,13 +30,8 @@ public class POSPanel extends JPanel {
 
         JPanel topPanel = new JPanel(new GridLayout(2, 4, 10, 10));
 
-        cboBan = new JComboBox<>(new String[]{"Bàn 1", "Bàn 2", "Bàn 3", "Bàn 4", "Mang đi"});
-        cboDoUong = new JComboBox<>(new String[]{
-                "Cà phê sữa - 25000",
-                "Trà sữa trân châu - 30000",
-                "Nước ép cam - 35000",
-                "Bạc xỉu - 28000"
-        });
+        cboBan = new JComboBox<>();
+        cboDoUong = new JComboBox<>();
 
         txtSoLuong = new JTextField();
         btnThemMon = new JButton("Thêm vào hóa đơn");
@@ -54,7 +48,10 @@ public class POSPanel extends JPanel {
 
         add(topPanel, BorderLayout.CENTER);
 
-        table = new JTable();
+        String[] columns = {"STT", "Tên món", "Số lượng", "Đơn giá", "Thành tiền"};
+        tableModel = new DefaultTableModel(columns, 0);
+        table = new JTable(tableModel);
+
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
 
@@ -82,11 +79,11 @@ public class POSPanel extends JPanel {
 
         add(bottomPanel, BorderLayout.SOUTH);
 
-        cboBan.addActionListener(e -> chuyenBan());
-        btnThemMon.addActionListener(e -> themMon());
-        btnXoaMon.addActionListener(e -> xoaMon());
-        btnLamMoi.addActionListener(e -> lamMoiHoaDonBanHienTai());
-        btnThanhToan.addActionListener(e -> thanhToan());
+//        cboBan.addActionListener(e -> chuyenBan());
+//        btnThemMon.addActionListener(e -> themMon());
+//        btnXoaMon.addActionListener(e -> xoaMon());
+//        btnLamMoi.addActionListener(e -> lamMoiHoaDonBanHienTai());
+//        btnThanhToan.addActionListener(e -> thanhToan());
     }
 
     private DefaultTableModel taoHoaDonMoi() {
@@ -216,4 +213,47 @@ public class POSPanel extends JPanel {
             tableModel.setValueAt(i + 1, i, 0);
         }
     }
+    public JComboBox<String> getCboBan() {
+    return cboBan;
+}
+
+public JComboBox<String> getCboDoUong() {
+    return cboDoUong;
+}
+
+public JTextField getTxtSoLuong() {
+    return txtSoLuong;
+}
+
+public JLabel getLblTongTien() {
+    return lblTongTien;
+}
+
+public JLabel getLblBanDangChon() {
+    return lblBanDangChon;
+}
+
+public JButton getBtnThemMon() {
+    return btnThemMon;
+}
+
+public JButton getBtnXoaMon() {
+    return btnXoaMon;
+}
+
+public JButton getBtnThanhToan() {
+    return btnThanhToan;
+}
+
+public JButton getBtnLamMoi() {
+    return btnLamMoi;
+}
+
+public JTable getTable() {
+    return table;
+}
+
+public DefaultTableModel getTableModel() {
+    return tableModel;
+}
 }

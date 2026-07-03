@@ -14,7 +14,7 @@ public class NhanVienPanel extends JPanel {
 
     public NhanVienPanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void initUI() {

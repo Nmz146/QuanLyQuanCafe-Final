@@ -14,7 +14,7 @@ public class DoUongPanel extends JPanel {
 
     public DoUongPanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void themDoUong() {

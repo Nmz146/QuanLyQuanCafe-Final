@@ -14,7 +14,7 @@ public class BanCafePanel extends JPanel {
 
     public BanCafePanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void initUI() {

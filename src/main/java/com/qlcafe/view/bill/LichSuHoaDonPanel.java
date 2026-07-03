@@ -13,7 +13,7 @@ public class LichSuHoaDonPanel extends JPanel {
 
     public LichSuHoaDonPanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void initUI() {
@@ -48,13 +48,13 @@ public class LichSuHoaDonPanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.SOUTH);
 
-        btnTim.addActionListener(e -> timHoaDon());
-        btnLamMoi.addActionListener(e -> {
-            txtTimKiem.setText("");
-            tableModel.setRowCount(0);
-            loadFakeData();
-        });
-        btnXemChiTiet.addActionListener(e -> xemChiTiet());
+//        btnTim.addActionListener(e -> timHoaDon());
+//        btnLamMoi.addActionListener(e -> {
+//            txtTimKiem.setText("");
+//            tableModel.setRowCount(0);
+//            loadFakeData();
+//        });
+//        btnXemChiTiet.addActionListener(e -> xemChiTiet());
     }
 
     private void loadFakeData() {
@@ -110,5 +110,28 @@ public class LichSuHoaDonPanel extends JPanel {
                 this,
                 "Chi tiết hóa đơn: " + maHoaDon + "\nTổng tiền: " + tongTien + " VNĐ"
         );
+    }
+    public JTextField getTxtTimKiem() {
+        return txtTimKiem;
+    }
+
+    public JButton getBtnTim() {
+        return btnTim;
+    }
+
+    public JButton getBtnLamMoi() {
+        return btnLamMoi;
+    }
+
+    public JButton getBtnXemChiTiet() {
+        return btnXemChiTiet;
+    }
+
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
     }
 }

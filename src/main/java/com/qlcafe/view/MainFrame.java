@@ -13,7 +13,12 @@ import com.qlcafe.view.bill.ThanhToanPanel;
 import com.qlcafe.controller.DoUongController;
 import com.qlcafe.controller.LoaiDoUongController;
 import com.qlcafe.controller.BanCafeController;
+import com.qlcafe.controller.DoanhThuController;
+import com.qlcafe.controller.HoaDonController;
+import com.qlcafe.controller.LichSuHoaDonController;
 import com.qlcafe.controller.NhanVienController;
+import com.qlcafe.controller.POSController;
+import com.qlcafe.controller.ThanhToanController;
 import javax.swing.*;
 import java.awt.*;
 
@@ -87,11 +92,31 @@ public class MainFrame extends JFrame {
             new NhanVienController(panel);
             showPanel(panel);
         });
-        btnPOS.addActionListener(e -> showPanel(new POSPanel()));
-        btnHoaDon.addActionListener(e -> showPanel(new HoaDonPanel()));
-        btnLichSu.addActionListener(e -> showPanel(new LichSuHoaDonPanel()));
-        btnDoanhThu.addActionListener(e -> showPanel(new DoanhThuPanel()));
-        btnThanhToan.addActionListener(e -> showPanel(new ThanhToanPanel()));
+        btnPOS.addActionListener(e -> {
+            POSPanel panel = new POSPanel();
+            new POSController(panel);
+            showPanel(panel);
+        });
+        btnHoaDon.addActionListener(e -> {
+            HoaDonPanel panel = new HoaDonPanel();
+            new HoaDonController(panel);
+            showPanel(panel);
+        });
+        btnLichSu.addActionListener(e -> {
+            LichSuHoaDonPanel panel = new LichSuHoaDonPanel();
+            new LichSuHoaDonController(panel);
+            showPanel(panel);
+        });
+        btnDoanhThu.addActionListener(e -> {
+            DoanhThuPanel panel = new DoanhThuPanel();
+            new DoanhThuController(panel);
+            showPanel(panel);
+        });
+        btnThanhToan.addActionListener(e -> {
+            ThanhToanPanel panel = new ThanhToanPanel();
+            new ThanhToanController(panel);
+            showPanel(panel);
+        });
 
         btnDangXuat.addActionListener(e -> {
             dispose();

@@ -12,7 +12,7 @@ public class HoaDonPanel extends JPanel {
 
     public HoaDonPanel() {
         initUI();
-        loadFakeData();
+//        loadFakeData();
     }
 
     private void initUI() {
@@ -42,11 +42,11 @@ public class HoaDonPanel extends JPanel {
 
         add(buttonPanel, BorderLayout.SOUTH);
 
-        btnXemChiTiet.addActionListener(e -> xemChiTiet());
-        btnLamMoi.addActionListener(e -> {
-            tableModel.setRowCount(0);
-            loadFakeData();
-        });
+//        btnXemChiTiet.addActionListener(e -> xemChiTiet());
+//        btnLamMoi.addActionListener(e -> {
+//            tableModel.setRowCount(0);
+//            loadFakeData();
+//        });
     }
 
     private void loadFakeData() {
@@ -75,5 +75,20 @@ public class HoaDonPanel extends JPanel {
                 this,
                 "Xem chi tiết hóa đơn: " + maHoaDon
         );
+    }
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
+    }
+
+    public JButton getBtnXemChiTiet() {
+        return btnXemChiTiet;
+    }
+
+    public JButton getBtnLamMoi() {
+        return btnLamMoi;
     }
 }

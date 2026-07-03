@@ -65,8 +65,8 @@ public class DoanhThuPanel extends JPanel {
 
         add(bottomPanel, BorderLayout.SOUTH);
 
-        btnThongKe.addActionListener(e -> thongKe());
-        btnLamMoi.addActionListener(e -> lamMoi());
+//        btnThongKe.addActionListener(e -> thongKe());
+//        btnLamMoi.addActionListener(e -> lamMoi());
     }
 
     private void thongKe() {
@@ -87,4 +87,35 @@ public class DoanhThuPanel extends JPanel {
         lblSoHoaDon.setText("Số hóa đơn: 0");
         lblTongDoanhThu.setText("Tổng doanh thu: 0 VNĐ");
     }
+    public JTextField getTxtTuNgay() {
+    return txtTuNgay;
+}
+
+public JTextField getTxtDenNgay() {
+    return txtDenNgay;
+}
+
+public JButton getBtnThongKe() {
+    return btnThongKe;
+}
+
+public JButton getBtnLamMoi() {
+    return btnLamMoi;
+}
+
+public JLabel getLblTongDoanhThu() {
+    return lblTongDoanhThu;
+}
+
+public JLabel getLblSoHoaDon() {
+    return lblSoHoaDon;
+}
+
+public JTable getTable() {
+    return table;
+}
+
+public DefaultTableModel getTableModel() {
+    return tableModel;
+}
 }
