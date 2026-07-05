@@ -24,47 +24,43 @@ public class LoaiDoUongPanel extends JPanel {
         lblTitle.setFont(new Font("Arial", Font.BOLD, 24));
         add(lblTitle, BorderLayout.NORTH);
 
-        JPanel formPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel formPanel = new JPanel(new BorderLayout(10, 10));
 
-        formPanel.add(new JLabel("Tên loại:"));
-        txtTenLoai = new JTextField(25);
-        formPanel.add(txtTenLoai);
+        JPanel inputPanel = new JPanel(new GridLayout(2, 2, 10, 10));
 
-        formPanel.add(new JLabel("Tìm kiếm:"));
-        txtTimKiem = new JTextField(20);
-        formPanel.add(txtTimKiem);
+        inputPanel.add(new JLabel("Tên loại:"));
+        txtTenLoai = new JTextField();
+        inputPanel.add(txtTenLoai);
 
-        btnTim = new JButton("Tìm");
-        formPanel.add(btnTim);
+        inputPanel.add(new JLabel("Tìm kiếm:"));
+        txtTimKiem = new JTextField();
+        inputPanel.add(txtTimKiem);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         btnThem = new JButton("Thêm");
         btnSua = new JButton("Sửa");
         btnXoa = new JButton("Xóa");
         btnLamMoi = new JButton("Làm mới");
+        btnTim = new JButton("Tìm");
 
-        formPanel.add(btnThem);
-        formPanel.add(btnSua);
-        formPanel.add(btnXoa);
-        formPanel.add(btnLamMoi);
+        buttonPanel.add(btnThem);
+        buttonPanel.add(btnSua);
+        buttonPanel.add(btnXoa);
+        buttonPanel.add(btnLamMoi);
+        buttonPanel.add(btnTim);
+
+        formPanel.add(inputPanel, BorderLayout.CENTER);
+        formPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(formPanel, BorderLayout.CENTER);
 
         String[] columns = {"ID", "Tên loại"};
+
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
 
         add(new JScrollPane(table), BorderLayout.SOUTH);
-
-//        btnThem.addActionListener(e -> themLoai());
-//        btnSua.addActionListener(e -> suaLoai());
-//        btnXoa.addActionListener(e -> xoaLoai());
-//        btnLamMoi.addActionListener(e -> lamMoi());
-//
-//        table.getSelectionModel().addListSelectionListener(e -> {
-//            if (!e.getValueIsAdjusting()) {
-//                hienThiDongDuocChon();
-//            }
-//        });
     }
 
     private void loadFakeData() {
