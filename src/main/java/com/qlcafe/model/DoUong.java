@@ -12,6 +12,15 @@ public class DoUong {
     private String trangThai;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String tenLoai;
+
+    public String getTenLoai() {
+        return tenLoai;
+    }
+
+    public void setTenLoai(String tenLoai) {
+        this.tenLoai = tenLoai;
+    }
 
     public DoUong() {
     }

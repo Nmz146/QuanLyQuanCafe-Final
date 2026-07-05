@@ -13,21 +13,26 @@ public class DoUongDAO {
         List<DoUong> list = new ArrayList<>();
 
         String sql = """
-               SELECT do_uong_id, ma_mon, ten_mon, loai_id, don_gia,
-                      don_vi_tinh, mo_ta, trang_thai, created_at, updated_at
-               FROM do_uong
-               """;
+            SELECT d.do_uong_id, d.ma_mon, d.ten_mon, d.loai_id, l.ten_loai,
+                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai,
+                   d.created_at, d.updated_at
+            FROM do_uong d
+            JOIN loai_do_uong l ON d.loai_id = l.loai_id
+            ORDER BY d.do_uong_id ASC
+            """;
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery()) {
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 DoUong du = new DoUong();
+
                 du.setDoUongId(rs.getInt("do_uong_id"));
                 du.setMaMon(rs.getString("ma_mon"));
                 du.setTenMon(rs.getString("ten_mon"));
                 du.setLoaiId(rs.getInt("loai_id"));
+                du.setTenLoai(rs.getString("ten_loai"));
                 du.setDonGia(rs.getDouble("don_gia"));
                 du.setDonViTinh(rs.getString("don_vi_tinh"));
                 du.setMoTa(rs.getString("mo_ta"));
@@ -36,13 +41,14 @@ public class DoUongDAO {
                 Timestamp created = rs.getTimestamp("created_at");
                 Timestamp updated = rs.getTimestamp("updated_at");
 
-               if (created != null) {
-                    du.setCreatedAt(created.toLocalDateTime());                
+                if (created != null) {
+                    du.setCreatedAt(created.toLocalDateTime());
                 }
 
-               if (updated != null) {
+                if (updated != null) {
                     du.setUpdatedAt(updated.toLocalDateTime());
                 }
+
                 list.add(du);
             }
 
@@ -52,6 +58,7 @@ public class DoUongDAO {
 
         return list;
     }
+
 
     public boolean insert(DoUong du) {
         String sql = """
@@ -131,40 +138,77 @@ public class DoUongDAO {
         return false;
     }
 
-    public List<DoUong> searchByName(String keyword) {
-        List<DoUong> list = new ArrayList<>();
+public List<DoUong> searchByName(String keyword) {
+    List<DoUong> list = new ArrayList<>();
 
-        String sql = """
-                SELECT do_uong_id, ma_mon, ten_mon, loai_id, don_gia,
-                       don_vi_tinh, mo_ta, trang_thai, created_at, updated_at
-                FROM do_uong
-                WHERE ten_mon LIKE ?
-                """;
+    String sql = """
+            SELECT d.do_uong_id, d.ma_mon, d.ten_mon, d.loai_id, l.ten_loai,
+                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai,
+                   d.created_at, d.updated_at
+            FROM do_uong d
+            JOIN loai_do_uong l ON d.loai_id = l.loai_id
+            WHERE d.ten_mon LIKE ?
+            ORDER BY d.do_uong_id ASC
+            """;
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, "%" + keyword + "%");
+        ps.setString(1, "%" + keyword + "%");
 
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    DoUong du = new DoUong();
-                    du.setDoUongId(rs.getInt("do_uong_id"));
-                    du.setMaMon(rs.getString("ma_mon"));
-                    du.setTenMon(rs.getString("ten_mon"));
-                    du.setLoaiId(rs.getInt("loai_id"));
-                    du.setDonGia(rs.getDouble("don_gia"));
-                    du.setDonViTinh(rs.getString("don_vi_tinh"));
-                    du.setMoTa(rs.getString("mo_ta"));
-                    du.setTrangThai(rs.getString("trang_thai"));
-                    list.add(du);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                DoUong du = new DoUong();
+
+                du.setDoUongId(rs.getInt("do_uong_id"));
+                du.setMaMon(rs.getString("ma_mon"));
+                du.setTenMon(rs.getString("ten_mon"));
+                du.setLoaiId(rs.getInt("loai_id"));
+                du.setTenLoai(rs.getString("ten_loai"));
+                du.setDonGia(rs.getDouble("don_gia"));
+                du.setDonViTinh(rs.getString("don_vi_tinh"));
+                du.setMoTa(rs.getString("mo_ta"));
+                du.setTrangThai(rs.getString("trang_thai"));
+
+                Timestamp created = rs.getTimestamp("created_at");
+                Timestamp updated = rs.getTimestamp("updated_at");
+
+                if (created != null) {
+                    du.setCreatedAt(created.toLocalDateTime());
                 }
-            }
 
-        } catch (Exception e) {
-            e.printStackTrace();
+                if (updated != null) {
+                    du.setUpdatedAt(updated.toLocalDateTime());
+                }
+
+                list.add(du);
+            }
         }
 
-        return list;
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+
+    return list;
+}
+public boolean existsMaMon(String maMon) {
+    String sql = "SELECT COUNT(*) FROM do_uong WHERE ma_mon = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, maMon);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }
