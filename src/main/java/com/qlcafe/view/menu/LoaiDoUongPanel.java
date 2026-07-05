@@ -10,7 +10,8 @@ public class LoaiDoUongPanel extends JPanel {
     private JButton btnThem, btnSua, btnXoa, btnLamMoi;
     private JTable table;
     private DefaultTableModel tableModel;
-
+    private JTextField txtTimKiem;
+    private JButton btnTim;
     public LoaiDoUongPanel() {
         initUI();
         // loadFakeData();
@@ -28,6 +29,13 @@ public class LoaiDoUongPanel extends JPanel {
         formPanel.add(new JLabel("Tên loại:"));
         txtTenLoai = new JTextField(25);
         formPanel.add(txtTenLoai);
+
+        formPanel.add(new JLabel("Tìm kiếm:"));
+        txtTimKiem = new JTextField(20);
+        formPanel.add(txtTimKiem);
+
+        btnTim = new JButton("Tìm");
+        formPanel.add(btnTim);
 
         btnThem = new JButton("Thêm");
         btnSua = new JButton("Sửa");
@@ -160,4 +168,11 @@ public JTable getTable() {
 public DefaultTableModel getTableModel() {
     return tableModel;
 }
+    public JTextField getTxtTimKiem() {
+        return txtTimKiem;
+    }
+
+    public JButton getBtnTim() {
+        return btnTim;
+    }
 }

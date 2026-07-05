@@ -29,7 +29,7 @@ public class LoaiDoUongController {
             lamMoi();
             loadData();
         });
-
+        view.getBtnTim().addActionListener(e -> timKiem());
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 hienThiDongDuocChon();
@@ -70,6 +70,10 @@ public class LoaiDoUongController {
             lamMoi();
         } else {
             JOptionPane.showMessageDialog(view, "Lỗi");
+        }
+        if (dao.existsByName(tenLoai)) {
+            JOptionPane.showMessageDialog(view, "Tên loại đồ uống đã tồn tại!");
+            return;
         }
     }
 
@@ -142,8 +146,13 @@ public class LoaiDoUongController {
         }
     }
 
+//    private void lamMoi() {
+//        view.getTxtTenLoai().setText("");
+//        view.getTable().clearSelection();
+//    }
     private void lamMoi() {
         view.getTxtTenLoai().setText("");
+        view.getTxtTimKiem().setText("");
         view.getTable().clearSelection();
     }
 
@@ -156,5 +165,25 @@ public class LoaiDoUongController {
 
         String tenLoai = view.getTableModel().getValueAt(row, 1).toString();
         view.getTxtTenLoai().setText(tenLoai);
+    }
+    private void timKiem() {
+        String keyword = view.getTxtTimKiem().getText().trim();
+
+        if (keyword.isEmpty()) {
+            loadData();
+            return;
+        }
+
+        DefaultTableModel model = view.getTableModel();
+        model.setRowCount(0);
+
+        List<LoaiDoUong> danhSach = dao.search(keyword);
+
+        for (LoaiDoUong loai : danhSach) {
+            model.addRow(new Object[]{
+                    loai.getLoaiId(),
+                    loai.getTenLoai()
+            });
+        }
     }
 }
