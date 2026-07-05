@@ -97,6 +97,10 @@ public class DoUongController {
             JOptionPane.showMessageDialog(view, "Vui lòng nhập mã món, tên món và đơn giá!");
             return;
         }
+        if (doUongDAO.existsMaMon(maMon)) {
+            JOptionPane.showMessageDialog(view, "Mã món đã tồn tại!");
+            return;
+        }
 
         double donGia;
         try {

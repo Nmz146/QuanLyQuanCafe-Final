@@ -72,25 +72,25 @@ public class MainFrame extends JFrame {
         add(menuPanel, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
-        //btnDoUong.addActionListener(e -> showPanel(new DoUongPanel()));
+
         btnDoUong.addActionListener(e -> {
             DoUongPanel panel = new DoUongPanel();
             new DoUongController(panel);
             showPanel(panel);
         });
-        //btnLoaiDoUong.addActionListener(e -> showPanel(new LoaiDoUongPanel()));
+
         btnLoaiDoUong.addActionListener(e -> {
             LoaiDoUongPanel panel = new LoaiDoUongPanel();
             new LoaiDoUongController(panel);
             showPanel(panel);
         });
-        //btnBan.addActionListener(e -> showPanel(new BanCafePanel()));
+
         btnBan.addActionListener(e -> {
             BanCafePanel panel = new BanCafePanel();
             new BanCafeController(panel);
             showPanel(panel);
         });
-        //btnNhanVien.addActionListener(e -> showPanel(new NhanVienPanel()));
+
         btnNhanVien.addActionListener(e -> {
             NhanVienPanel panel = new NhanVienPanel();
             new NhanVienController(panel);
@@ -145,7 +145,7 @@ public class MainFrame extends JFrame {
         });
 
 
-        //showPanel(new DoUongPanel());
+
         DoUongPanel defaultPanel = new DoUongPanel();
         new DoUongController(defaultPanel);
         showPanel(defaultPanel);
