@@ -264,6 +264,40 @@ public class NguyenLieuDAO {
         return false;
     }
 
+    /**
+     * Điều chỉnh tồn kho theo delta (dương khi nhập thêm/hoàn tác xóa, âm khi hủy phiếu nhập)
+     * mà KHÔNG đổi giá nhập gần nhất - dùng khi xóa phiếu nhập để trả lại tồn kho đúng như trước
+     * khi phiếu đó được lưu.
+     */
+    public boolean dieuChinhSoLuongTon(int nguyenLieuId, double delta) {
+        String sql = """
+                UPDATE nguyen_lieu
+                SET so_luong_ton = so_luong_ton + ?,
+                    trang_thai = CASE
+                        WHEN (so_luong_ton + ?) <= 0 THEN N'HetHang'
+                        WHEN (so_luong_ton + ?) <= muc_canh_bao THEN N'SapHet'
+                        ELSE N'ConHang'
+                    END
+                WHERE nguyen_lieu_id = ?
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setDouble(1, delta);
+            ps.setDouble(2, delta);
+            ps.setDouble(3, delta);
+            ps.setInt(4, nguyenLieuId);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     private NguyenLieu mapRow(ResultSet rs) throws SQLException {
         NguyenLieu nl = new NguyenLieu();
 
