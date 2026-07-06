@@ -31,8 +31,16 @@ public class DoUongController {
         this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        apDungPhanQuyen();
         loadLoaiDoUong();
         loadData();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThem().setEnabled(Session.hasPermission("DO_UONG_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("DO_UONG_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("DO_UONG_XOA"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

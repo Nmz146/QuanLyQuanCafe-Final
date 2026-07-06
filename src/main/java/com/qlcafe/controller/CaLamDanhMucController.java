@@ -28,7 +28,15 @@ public class CaLamDanhMucController {
         this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        apDungPhanQuyen();
         loadData();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThem().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
+        view.getBtnSua().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

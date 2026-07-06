@@ -43,10 +43,19 @@ public class PhieuNhapController {
         this.view = view;
 
         initEvents();
+        apDungPhanQuyen();
         loadNhaCungCap();
         loadNhanVien();
         loadNguyenLieu();
         loadLichSu();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThemDong().setEnabled(Session.hasPermission("KHO_PHIEU_NHAP_TAO"));
+        view.getBtnXoaDong().setEnabled(Session.hasPermission("KHO_PHIEU_NHAP_TAO"));
+        view.getBtnLuuPhieu().setEnabled(Session.hasPermission("KHO_PHIEU_NHAP_TAO"));
+        view.getBtnXoaPhieu().setEnabled(Session.hasPermission("KHO_PHIEU_NHAP_XOA"));
     }
 
     private void initEvents() {

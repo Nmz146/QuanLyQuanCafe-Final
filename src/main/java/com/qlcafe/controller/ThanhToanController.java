@@ -43,6 +43,7 @@ public class ThanhToanController {
         this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        view.getBtnThanhToan().setEnabled(Session.hasPermission("POS_THANH_TOAN"));
     }
 
     private void initEvents() {

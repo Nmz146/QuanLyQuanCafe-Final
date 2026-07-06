@@ -52,9 +52,18 @@ public class POSController {
     public POSController(POSPanel view) {
         this.view = view;
         initEvents();
+        apDungPhanQuyen();
         loadBan();
         loadDoUong();
         taiHoaDonTheoBanDangChon();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThemMon().setEnabled(Session.hasPermission("POS_ORDER"));
+        view.getBtnXoaMon().setEnabled(Session.hasPermission("POS_XOA_MON"));
+        view.getBtnThanhToan().setEnabled(Session.hasPermission("POS_THANH_TOAN"));
+        view.getBtnLamMoi().setEnabled(Session.hasPermission("POS_HUY_HOA_DON"));
     }
 
     private void initEvents() {

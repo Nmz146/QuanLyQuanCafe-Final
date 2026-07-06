@@ -23,7 +23,15 @@ public class BanCafeController {
         this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        apDungPhanQuyen();
         loadData();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThem().setEnabled(Session.hasPermission("BAN_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("BAN_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("BAN_XOA"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
