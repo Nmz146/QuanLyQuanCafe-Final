@@ -29,9 +29,9 @@ public class NhaCungCapController {
 
     /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
     private void apDungPhanQuyen() {
-        view.getBtnThem().setEnabled(Session.hasPermission("KHO_NHA_CUNG_CAP_QUAN_LY"));
-        view.getBtnSua().setEnabled(Session.hasPermission("KHO_NHA_CUNG_CAP_QUAN_LY"));
-        view.getBtnXoa().setEnabled(Session.hasPermission("KHO_NHA_CUNG_CAP_QUAN_LY"));
+        view.getBtnThem().setEnabled(Session.hasPermission("NHA_CUNG_CAP_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("NHA_CUNG_CAP_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("NHA_CUNG_CAP_XOA"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

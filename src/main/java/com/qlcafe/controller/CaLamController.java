@@ -37,7 +37,9 @@ public class CaLamController {
         this.view = view;
         this.laAdmin = Session.laAdmin();
 
-        view.setCheDoChiXem(!Session.hasPermission("PHAN_CA_QUAN_LY"));
+        view.setCheDoChiXem(!(Session.hasPermission("PHAN_CA_THEM") || Session.hasPermission("PHAN_CA_SUA") || Session.hasPermission("PHAN_CA_XOA")));
+        view.getBtnPhanCa().setEnabled(Session.hasPermission("PHAN_CA_THEM"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("PHAN_CA_XOA"));
 
         initEvents();
 

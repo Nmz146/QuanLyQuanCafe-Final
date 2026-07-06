@@ -37,6 +37,7 @@ public class KhachHangController {
         view.getBtnThem().setEnabled(Session.hasPermission("KHACH_HANG_THEM"));
         view.getBtnSua().setEnabled(Session.hasPermission("KHACH_HANG_SUA"));
         view.getBtnXoa().setEnabled(Session.hasPermission("KHACH_HANG_XOA"));
+        view.getBtnTimKiem().setEnabled(Session.hasPermission("KHACH_HANG_TIM_KIEM"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

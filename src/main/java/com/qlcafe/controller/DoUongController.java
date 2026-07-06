@@ -41,6 +41,7 @@ public class DoUongController {
         view.getBtnThem().setEnabled(Session.hasPermission("DO_UONG_THEM"));
         view.getBtnSua().setEnabled(Session.hasPermission("DO_UONG_SUA"));
         view.getBtnXoa().setEnabled(Session.hasPermission("DO_UONG_XOA"));
+        view.getBtnTim().setEnabled(Session.hasPermission("DO_UONG_TIM_KIEM"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

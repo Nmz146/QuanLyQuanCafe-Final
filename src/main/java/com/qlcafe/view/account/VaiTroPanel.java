@@ -27,6 +27,10 @@ public class VaiTroPanel extends JPanel {
     /** Nội dung (từng tab theo nhóm quyền + checkbox) do VaiTroController nạp động từ DB. */
     private JTabbedPane tabQuyen;
     private JButton btnLuuQuyen;
+    private JButton btnChonTatCa;
+    private JButton btnBoChonTatCa;
+    private JComboBox<String> cboSaoChepTuVaiTro;
+    private JButton btnSaoChepQuyen;
 
     public VaiTroPanel() {
         initUI();
@@ -133,7 +137,7 @@ public class VaiTroPanel extends JPanel {
 
         JPanel khuVucQuyen = new JPanel(new BorderLayout(0, 8));
         Theme.trongSuot(khuVucQuyen);
-        khuVucQuyen.add(Theme.taoNhanDam("QUYỀN HẠN"), BorderLayout.NORTH);
+        khuVucQuyen.add(taoThanhCongCuQuyen(), BorderLayout.NORTH);
 
         tabQuyen = new JTabbedPane();
         khuVucQuyen.add(tabQuyen, BorderLayout.CENTER);
@@ -142,12 +146,42 @@ public class VaiTroPanel extends JPanel {
         Theme.trongSuot(duoiQuyen);
         btnLuuQuyen = new JButton("Lưu quyền");
         Theme.styleNutChinh(btnLuuQuyen);
+        btnLuuQuyen.setIcon(IconHelper.icon("edit"));
         duoiQuyen.add(btnLuuQuyen);
         khuVucQuyen.add(duoiQuyen, BorderLayout.SOUTH);
 
         khuVuc.add(khuVucQuyen, BorderLayout.CENTER);
 
         return khuVuc;
+    }
+
+    /** Tiêu đề "QUYỀN HẠN" + Chọn tất cả nhóm/Bỏ chọn nhóm (áp dụng cho tab đang mở) + Sao chép quyền từ vai trò khác. */
+    private JPanel taoThanhCongCuQuyen() {
+        JPanel thanh = new JPanel(new BorderLayout(0, 6));
+        Theme.trongSuot(thanh);
+        thanh.add(Theme.taoNhanDam("QUYỀN HẠN"), BorderLayout.NORTH);
+
+        JPanel congCu = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        Theme.trongSuot(congCu);
+
+        btnChonTatCa = new JButton("Chọn tất cả nhóm");
+        btnBoChonTatCa = new JButton("Bỏ chọn nhóm");
+        Theme.styleNutPhu(btnChonTatCa);
+        Theme.styleNutNhat(btnBoChonTatCa);
+
+        cboSaoChepTuVaiTro = new JComboBox<>();
+        Theme.styleComboBox(cboSaoChepTuVaiTro);
+        btnSaoChepQuyen = new JButton("Sao chép quyền");
+        Theme.styleNutPhu(btnSaoChepQuyen);
+
+        congCu.add(btnChonTatCa);
+        congCu.add(btnBoChonTatCa);
+        congCu.add(Theme.taoNhan("Sao chép quyền từ:"));
+        congCu.add(cboSaoChepTuVaiTro);
+        congCu.add(btnSaoChepQuyen);
+
+        thanh.add(congCu, BorderLayout.SOUTH);
+        return thanh;
     }
 
     public JTextField getTxtTimKiem() {
@@ -200,5 +234,21 @@ public class VaiTroPanel extends JPanel {
 
     public JButton getBtnLuuQuyen() {
         return btnLuuQuyen;
+    }
+
+    public JButton getBtnChonTatCa() {
+        return btnChonTatCa;
+    }
+
+    public JButton getBtnBoChonTatCa() {
+        return btnBoChonTatCa;
+    }
+
+    public JComboBox<String> getCboSaoChepTuVaiTro() {
+        return cboSaoChepTuVaiTro;
+    }
+
+    public JButton getBtnSaoChepQuyen() {
+        return btnSaoChepQuyen;
     }
 }

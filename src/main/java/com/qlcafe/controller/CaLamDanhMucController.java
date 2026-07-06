@@ -34,9 +34,9 @@ public class CaLamDanhMucController {
 
     /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
     private void apDungPhanQuyen() {
-        view.getBtnThem().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
-        view.getBtnSua().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
-        view.getBtnXoa().setEnabled(Session.hasPermission("CA_LAM_QUAN_LY"));
+        view.getBtnThem().setEnabled(Session.hasPermission("CA_LAM_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("CA_LAM_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("CA_LAM_XOA"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

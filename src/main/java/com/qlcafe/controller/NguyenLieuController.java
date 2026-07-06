@@ -29,9 +29,9 @@ public class NguyenLieuController {
 
     /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
     private void apDungPhanQuyen() {
-        view.getBtnThem().setEnabled(Session.hasPermission("KHO_NGUYEN_LIEU_THEM"));
-        view.getBtnSua().setEnabled(Session.hasPermission("KHO_NGUYEN_LIEU_SUA"));
-        view.getBtnXoa().setEnabled(Session.hasPermission("KHO_NGUYEN_LIEU_XOA"));
+        view.getBtnThem().setEnabled(Session.hasPermission("NGUYEN_LIEU_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("NGUYEN_LIEU_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("NGUYEN_LIEU_XOA"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

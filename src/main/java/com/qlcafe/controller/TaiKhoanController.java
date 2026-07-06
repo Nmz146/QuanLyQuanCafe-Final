@@ -35,9 +35,18 @@ public class TaiKhoanController {
         this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        apDungPhanQuyen();
         loadNhanVien();
         loadVaiTro();
         loadData();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThem().setEnabled(Session.hasPermission("TAI_KHOAN_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("TAI_KHOAN_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("TAI_KHOAN_XOA"));
+        view.getBtnDoiMatKhau().setEnabled(Session.hasPermission("TAI_KHOAN_DOI_MAT_KHAU"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {

@@ -32,6 +32,8 @@ public class VaiTroController {
 
     /** Checkbox tương ứng từng quyen_id, dựng động 1 lần từ danh mục quyền trong DB. */
     private final Map<Integer, JCheckBox> checkboxTheoQuyenId = new LinkedHashMap<>();
+    /** Checkbox theo từng nhóm (tên tab) - dùng cho Chọn tất cả nhóm/Bỏ chọn nhóm. */
+    private final Map<String, List<JCheckBox>> checkboxTheoNhom = new LinkedHashMap<>();
 
     public VaiTroController(VaiTroPanel view) {
         this.view = view;
@@ -42,7 +44,20 @@ public class VaiTroController {
 
         xayDungGiaoDienQuyen();
         initEvents();
+        apDungPhanQuyen();
         loadData();
+        loadDanhSachVaiTroSaoChep();
+    }
+
+    /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
+    private void apDungPhanQuyen() {
+        view.getBtnThem().setEnabled(Session.hasPermission("VAI_TRO_THEM"));
+        view.getBtnSua().setEnabled(Session.hasPermission("VAI_TRO_SUA"));
+        view.getBtnXoa().setEnabled(Session.hasPermission("VAI_TRO_XOA"));
+        view.getBtnLuuQuyen().setEnabled(Session.hasPermission("VAI_TRO_CAP_QUYEN"));
+        view.getBtnChonTatCa().setEnabled(Session.hasPermission("VAI_TRO_CAP_QUYEN"));
+        view.getBtnBoChonTatCa().setEnabled(Session.hasPermission("VAI_TRO_CAP_QUYEN"));
+        view.getBtnSaoChepQuyen().setEnabled(Session.hasPermission("VAI_TRO_SAO_CHEP_QUYEN"));
     }
 
     private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
@@ -65,12 +80,15 @@ public class VaiTroController {
 
         view.getTabQuyen().removeAll();
         checkboxTheoQuyenId.clear();
+        checkboxTheoNhom.clear();
 
         for (Map.Entry<String, List<Quyen>> nhom : quyenTheoNhom.entrySet()) {
             JPanel panelNhom = new JPanel();
             panelNhom.setLayout(new BoxLayout(panelNhom, BoxLayout.Y_AXIS));
             panelNhom.setBorder(new EmptyBorder(12, 14, 12, 14));
             panelNhom.setBackground(Color.WHITE);
+
+            List<JCheckBox> checkboxCuaNhomNay = new ArrayList<>();
 
             for (Quyen q : nhom.getValue()) {
                 JCheckBox cb = new JCheckBox(q.getTenQuyen());
@@ -81,9 +99,12 @@ public class VaiTroController {
                 cb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
                 checkboxTheoQuyenId.put(q.getQuyenId(), cb);
+                checkboxCuaNhomNay.add(cb);
                 panelNhom.add(cb);
                 panelNhom.add(Box.createRigidArea(new Dimension(0, 4)));
             }
+
+            checkboxTheoNhom.put(nhom.getKey(), checkboxCuaNhomNay);
 
             JScrollPane scrollPane = new JScrollPane(panelNhom);
             scrollPane.setBorder(BorderFactory.createEmptyBorder());
