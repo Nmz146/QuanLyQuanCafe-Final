@@ -128,11 +128,11 @@ public class MainFrame extends JFrame {
         // --- Mỗi mục sidebar chỉ hiện khi tài khoản có quyền tương ứng (Session.hasPermission),
         // KHÔNG còn dựa cứng vào laAdmin - vai trò tùy chỉnh (vd. "Kiểm kho") chỉ thấy đúng
         // những mục được cấp quyền. Admin luôn có mọi quyền (xem Session.hasPermission). ---
-        if (co("BAN_XEM", "POS_XEM")) {
+        if (co("BAN_XEM", "BAN_XEM_SO_DO", "POS_XEM")) {
             themNutMenu("Sơ đồ bàn", "table", e -> moSoDoBan());
         }
 
-        if (co("HOA_DON_LICH_SU_XEM")) {
+        if (co("LICH_SU_HOA_DON_XEM")) {
             themNutMenu("Lịch sử hóa đơn", "receipt", e -> {
                 LichSuHoaDonPanel panel = new LichSuHoaDonPanel();
                 new LichSuHoaDonController(panel);
@@ -147,21 +147,23 @@ public class MainFrame extends JFrame {
                 showPanel(panel);
             });
         }
-        themNutMenu("Ca làm việc", "schedule", e -> {
-            CaLamPanel panel = new CaLamPanel();
-            new CaLamController(panel);
-            showPanel(panel);
-        });
+        if (co("CA_LAM_XEM", "PHAN_CA_XEM")) {
+            themNutMenu("Ca làm việc", "schedule", e -> {
+                CaLamPanel panel = new CaLamPanel();
+                new CaLamController(panel);
+                showPanel(panel);
+            });
+        }
 
         boolean coMucQuanTri = co(
-                "LOAI_DO_UONG_QUAN_LY", "BAN_THEM", "BAN_SUA", "BAN_XOA",
+                "LOAI_DO_UONG_XEM", "BAN_THEM", "BAN_SUA", "BAN_XOA",
                 "NHAN_VIEN_XEM", "HOA_DON_XEM", "THONG_KE_XEM", "NHAT_KY_XEM",
-                "KHACH_HANG_XEM", "CA_LAM_QUAN_LY", "TAI_KHOAN_QUAN_LY", "VAI_TRO_QUAN_LY"
+                "KHACH_HANG_XEM", "CA_LAM_XEM", "TAI_KHOAN_XEM", "VAI_TRO_XEM"
         );
         if (coMucQuanTri) {
             themTieuDeNhom("QUẢN TRỊ");
         }
-        if (co("LOAI_DO_UONG_QUAN_LY")) {
+        if (co("LOAI_DO_UONG_XEM")) {
             themNutMenu("Loại đồ uống", "category", e -> {
                 LoaiDoUongPanel panel = new LoaiDoUongPanel();
                 new LoaiDoUongController(panel);
@@ -210,21 +212,21 @@ public class MainFrame extends JFrame {
                 showPanel(panel);
             });
         }
-        if (co("CA_LAM_QUAN_LY")) {
+        if (co("CA_LAM_XEM")) {
             themNutMenu("Danh mục ca làm", "calendar", e -> {
                 CaLamDanhMucPanel panel = new CaLamDanhMucPanel();
                 new CaLamDanhMucController(panel);
                 showPanel(panel);
             });
         }
-        if (co("TAI_KHOAN_QUAN_LY")) {
+        if (co("TAI_KHOAN_XEM")) {
             themNutMenu("Tài khoản", "account", e -> {
                 TaiKhoanPanel panel = new TaiKhoanPanel();
                 new TaiKhoanController(panel);
                 showPanel(panel);
             });
         }
-        if (co("VAI_TRO_QUAN_LY")) {
+        if (co("VAI_TRO_XEM")) {
             themNutMenu("Vai trò / Phân quyền", "shield", e -> {
                 VaiTroPanel panel = new VaiTroPanel();
                 new VaiTroController(panel);
@@ -233,26 +235,26 @@ public class MainFrame extends JFrame {
         }
 
         boolean coMucKho = co(
-                "KHO_NGUYEN_LIEU_XEM", "KHO_NHA_CUNG_CAP_XEM", "KHO_PHIEU_NHAP_XEM"
+                "NGUYEN_LIEU_XEM", "NHA_CUNG_CAP_XEM", "PHIEU_NHAP_XEM"
         );
         if (coMucKho) {
             themTieuDeNhom("KHO & NHÀ CUNG CẤP");
         }
-        if (co("KHO_NGUYEN_LIEU_XEM")) {
+        if (co("NGUYEN_LIEU_XEM")) {
             themNutMenu("Nguyên liệu", "ingredients", e -> {
                 NguyenLieuPanel panel = new NguyenLieuPanel();
                 new NguyenLieuController(panel);
                 showPanel(panel);
             });
         }
-        if (co("KHO_NHA_CUNG_CAP_XEM")) {
+        if (co("NHA_CUNG_CAP_XEM")) {
             themNutMenu("Nhà cung cấp", "supplier", e -> {
                 NhaCungCapPanel panel = new NhaCungCapPanel();
                 new NhaCungCapController(panel);
                 showPanel(panel);
             });
         }
-        if (co("KHO_PHIEU_NHAP_XEM")) {
+        if (co("PHIEU_NHAP_XEM")) {
             themNutMenu("Phiếu nhập hàng", "warehouse", e -> {
                 PhieuNhapPanel panel = new PhieuNhapPanel();
                 new PhieuNhapController(panel);
