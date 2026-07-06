@@ -1,0 +1,230 @@
+package com.qlcafe.controller;
+
+import com.qlcafe.dao.NhanVienDAO;
+import com.qlcafe.model.NhanVien;
+import com.qlcafe.view.employee.NhanVienPanel;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.time.LocalDate;
+import java.util.List;
+
+public class NhanVienController {
+
+    private final NhanVienPanel view;
+    private final NhanVienDAO dao;
+
+    public NhanVienController(NhanVienPanel view) {
+        this.view = view;
+        this.dao = new NhanVienDAO();
+
+        initEvents();
+        loadData();
+    }
+
+    private void initEvents() {
+        view.getBtnThem().addActionListener(e -> themNhanVien());
+        view.getBtnSua().addActionListener(e -> suaNhanVien());
+        view.getBtnXoa().addActionListener(e -> xoaNhanVien());
+        view.getBtnLamMoi().addActionListener(e -> {
+            lamMoi();
+            loadData();
+        });
+
+        view.getTable().getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                hienThiDongDuocChon();
+            }
+        });
+    }
+
+    private void loadData() {
+        DefaultTableModel model = view.getTableModel();
+        model.setRowCount(0);
+
+        List<NhanVien> danhSach = dao.getAll();
+
+        for (NhanVien nv : danhSach) {
+            model.addRow(new Object[]{
+                    nv.getNhanVienId(),
+                    nv.getMaNv(),
+                    nv.getHoTen(),
+                    hienThiGioiTinh(nv.getGioiTinh()),
+                    nv.getSoDienThoai(),
+                    nv.getEmail(),
+                    nv.getChucVu(),
+                    hienThiTrangThai(nv.getTrangThai())
+            });
+        }
+    }
+
+    private void themNhanVien() {
+        String maNv = view.getTxtMaNV().getText().trim();
+        String hoTen = view.getTxtHoTen().getText().trim();
+
+        if (maNv.isEmpty() || hoTen.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Vui lòng nhập mã nhân viên và họ tên!");
+            return;
+        }
+
+        if (dao.existsMaNv(maNv)) {
+            JOptionPane.showMessageDialog(view, "Mã nhân viên đã tồn tại!");
+            return;
+        }
+
+        NhanVien nv = layDuLieuTuForm();
+        if (nv == null) return;
+
+        boolean result = dao.insert(nv);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Thêm nhân viên thành công!");
+            loadData();
+            lamMoi();
+        } else {
+            JOptionPane.showMessageDialog(view, "Thêm nhân viên thất bại!");
+        }
+    }
+
+    private void suaNhanVien() {
+        int row = view.getTable().getSelectedRow();
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn nhân viên cần sửa!");
+            return;
+        }
+
+        NhanVien nv = layDuLieuTuForm();
+        if (nv == null) return;
+
+        int nhanVienId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+        nv.setNhanVienId(nhanVienId);
+
+        boolean result = dao.update(nv);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Cập nhật nhân viên thành công!");
+            loadData();
+            lamMoi();
+        } else {
+            JOptionPane.showMessageDialog(view, "Cập nhật nhân viên thất bại!");
+        }
+    }
+
+    private void xoaNhanVien() {
+        int row = view.getTable().getSelectedRow();
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn nhân viên cần xóa!");
+            return;
+        }
+
+        int nhanVienId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Bạn có chắc muốn xóa nhân viên này?",
+                "Xác nhận",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        boolean result = dao.delete(nhanVienId);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Xóa nhân viên thành công!");
+            loadData();
+            lamMoi();
+        } else {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "Xóa thất bại! Có thể nhân viên đang liên kết với tài khoản hoặc hóa đơn."
+            );
+        }
+    }
+
+    private NhanVien layDuLieuTuForm() {
+        String maNv = view.getTxtMaNV().getText().trim();
+        String hoTen = view.getTxtHoTen().getText().trim();
+
+        if (maNv.isEmpty() || hoTen.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Vui lòng nhập mã nhân viên và họ tên!");
+            return null;
+        }
+
+        NhanVien nv = new NhanVien();
+        nv.setMaNv(maNv);
+        nv.setHoTen(hoTen);
+        nv.setGioiTinh(chuyenGioiTinhSangDB(view.getCboGioiTinh().getSelectedItem().toString()));
+        nv.setSoDienThoai(view.getTxtSoDienThoai().getText().trim());
+        nv.setEmail(view.getTxtEmail().getText().trim());
+        nv.setChucVu(view.getTxtChucVu().getText().trim());
+        nv.setTrangThai(chuyenTrangThaiSangDB(view.getCboTrangThai().getSelectedItem().toString()));
+
+        return nv;
+    }
+
+    private void lamMoi() {
+        view.getTxtMaNV().setText("");
+        view.getTxtHoTen().setText("");
+        view.getTxtSoDienThoai().setText("");
+        view.getTxtEmail().setText("");
+        view.getTxtChucVu().setText("");
+
+        view.getCboGioiTinh().setSelectedIndex(0);
+        view.getCboTrangThai().setSelectedIndex(0);
+        view.getTable().clearSelection();
+    }
+
+    private void hienThiDongDuocChon() {
+        int row = view.getTable().getSelectedRow();
+        if (row == -1) return;
+
+        DefaultTableModel model = view.getTableModel();
+
+        view.getTxtMaNV().setText(model.getValueAt(row, 1).toString());
+        view.getTxtHoTen().setText(model.getValueAt(row, 2).toString());
+        view.getCboGioiTinh().setSelectedItem(model.getValueAt(row, 3).toString());
+        view.getTxtSoDienThoai().setText(model.getValueAt(row, 4).toString());
+        view.getTxtEmail().setText(model.getValueAt(row, 5).toString());
+        view.getTxtChucVu().setText(model.getValueAt(row, 6).toString());
+        view.getCboTrangThai().setSelectedItem(model.getValueAt(row, 7).toString());
+    }
+
+    private String chuyenGioiTinhSangDB(String gioiTinhUI) {
+        return switch (gioiTinhUI) {
+            case "Nam" -> "Nam";
+            case "Nữ" -> "Nu";
+            default -> "Khac";
+        };
+    }
+
+    private String hienThiGioiTinh(String gioiTinhDB) {
+        return switch (gioiTinhDB) {
+            case "Nam" -> "Nam";
+            case "Nu" -> "Nữ";
+            default -> "Khác";
+        };
+    }
+
+    private String chuyenTrangThaiSangDB(String trangThaiUI) {
+        return switch (trangThaiUI) {
+            case "Đang làm" -> "DangLam";
+            case "Nghỉ việc" -> "NghiViec";
+            default -> "DangLam";
+        };
+    }
+
+    private String hienThiTrangThai(String trangThaiDB) {
+        return switch (trangThaiDB) {
+            case "DangLam" -> "Đang làm";
+            case "NghiViec" -> "Nghỉ việc";
+            default -> "Đang làm";
+        };
+    }
+}

@@ -1,0 +1,368 @@
+package com.qlcafe.controller;
+
+import com.qlcafe.dao.DoUongDAO;
+import com.qlcafe.dao.LoaiDoUongDAO;
+import com.qlcafe.model.DoUong;
+import com.qlcafe.model.LoaiDoUong;
+import com.qlcafe.view.menu.DoUongPanel;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class DoUongController {
+
+    private final DoUongPanel view;
+    private final DoUongDAO doUongDAO;
+    private final LoaiDoUongDAO loaiDoUongDAO;
+
+    private final Map<Integer, String> mapLoaiIdTen = new HashMap<>();
+
+    public DoUongController(DoUongPanel view) {
+        this.view = view;
+        this.doUongDAO = new DoUongDAO();
+        this.loaiDoUongDAO = new LoaiDoUongDAO();
+
+        initEvents();
+        loadLoaiDoUong();
+        loadData();
+    }
+
+    private void initEvents() {
+        view.getBtnThem().addActionListener(e -> themDoUong());
+        view.getBtnSua().addActionListener(e -> suaDoUong());
+        view.getBtnXoa().addActionListener(e -> xoaDoUong());
+        view.getBtnLamMoi().addActionListener(e -> {
+            lamMoiForm();
+            loadData();
+        });
+        view.getBtnReset().addActionListener(e -> {
+            view.getTxtTimKiem().setText("");
+            loadData();
+        });
+        view.getBtnTim().addActionListener(e -> timKiem());
+
+        view.getTable().getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                hienThiDongDuocChon();
+            }
+        });
+    }
+
+    private void loadLoaiDoUong() {
+        view.getCboLoaiDoUong().removeAllItems();
+        mapLoaiIdTen.clear();
+
+        List<LoaiDoUong> danhSachLoai = loaiDoUongDAO.getAll();
+
+        for (LoaiDoUong loai : danhSachLoai) {
+            mapLoaiIdTen.put(loai.getLoaiId(), loai.getTenLoai());
+
+            // Dạng hiển thị: "1 - Cà phê"
+            view.getCboLoaiDoUong().addItem(
+                    loai.getLoaiId() + " - " + loai.getTenLoai()
+            );
+        }
+    }
+
+    private void loadData() {
+        DefaultTableModel model = view.getTableModel();
+        model.setRowCount(0);
+
+        List<DoUong> danhSach = doUongDAO.getAll();
+
+        for (DoUong du : danhSach) {
+            String tenLoai = mapLoaiIdTen.getOrDefault(
+                    du.getLoaiId(),
+                    String.valueOf(du.getLoaiId())
+            );
+
+            model.addRow(new Object[]{
+                    du.getDoUongId(),
+                    du.getMaMon(),
+                    du.getTenMon(),
+                    tenLoai,
+                    du.getDonGia(),
+                    du.getDonViTinh(),
+                    hienThiTrangThai(du.getTrangThai())
+            });
+        }
+    }
+
+    private void themDoUong() {
+        String maMon = view.getTxtMaMon().getText().trim();
+        String tenMon = view.getTxtTenMon().getText().trim();
+        String donGiaText = view.getTxtDonGia().getText().trim();
+        String donViTinh = view.getTxtDonViTinh().getText().trim();
+
+        if (maMon.isEmpty() || tenMon.isEmpty() || donGiaText.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Vui lòng nhập mã món, tên món và đơn giá!");
+            return;
+        }
+        if (doUongDAO.existsMaMon(maMon)) {
+            JOptionPane.showMessageDialog(view, "Mã món đã tồn tại!");
+            return;
+        }
+
+        double donGia;
+        try {
+            donGia = Double.parseDouble(donGiaText);
+            if (donGia <= 0) {
+                JOptionPane.showMessageDialog(view, "Đơn giá phải lớn hơn 0!");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(view, "Đơn giá phải là số!");
+            return;
+        }
+
+        int loaiId = layLoaiIdDangChon();
+        if (loaiId == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn loại đồ uống hợp lệ!");
+            return;
+        }
+
+        DoUong du = new DoUong();
+        du.setMaMon(maMon);
+        du.setTenMon(tenMon);
+        du.setLoaiId(loaiId);
+        du.setDonGia(donGia);
+        du.setDonViTinh(donViTinh.isEmpty() ? "Ly" : donViTinh);
+        du.setMoTa("");
+        du.setTrangThai(chuyenTrangThaiSangDB(
+                view.getCboTrangThai().getSelectedItem().toString()
+        ));
+
+        boolean result = doUongDAO.insert(du);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Thêm đồ uống thành công!");
+            loadData();
+            lamMoiForm();
+        } else {
+            JOptionPane.showMessageDialog(view, "Thêm đồ uống thất bại!");
+        }
+    }
+
+    private void suaDoUong() {
+        int row = view.getTable().getSelectedRow();
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn món cần sửa!");
+            return;
+        }
+
+        String maMon = view.getTxtMaMon().getText().trim();
+        String tenMon = view.getTxtTenMon().getText().trim();
+        String donGiaText = view.getTxtDonGia().getText().trim();
+        String donViTinh = view.getTxtDonViTinh().getText().trim();
+
+        if (maMon.isEmpty() || tenMon.isEmpty() || donGiaText.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Vui lòng nhập mã món, tên món và đơn giá!");
+            return;
+        }
+
+        double donGia;
+        try {
+            donGia = Double.parseDouble(donGiaText);
+            if (donGia <= 0) {
+                JOptionPane.showMessageDialog(view, "Đơn giá phải lớn hơn 0!");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(view, "Đơn giá phải là số!");
+            return;
+        }
+
+        int doUongId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+
+        int loaiId = layLoaiIdDangChon();
+        if (loaiId == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn loại đồ uống hợp lệ!");
+            return;
+        }
+
+        DoUong du = new DoUong();
+        du.setDoUongId(doUongId);
+        du.setMaMon(maMon);
+        du.setTenMon(tenMon);
+        du.setLoaiId(loaiId);
+        du.setDonGia(donGia);
+        du.setDonViTinh(donViTinh.isEmpty() ? "Ly" : donViTinh);
+        du.setMoTa("");
+        du.setTrangThai(chuyenTrangThaiSangDB(
+                view.getCboTrangThai().getSelectedItem().toString()
+        ));
+
+        boolean result = doUongDAO.update(du);
+
+        if (result) {
+            JOptionPane.showMessageDialog(view, "Cập nhật đồ uống thành công!");
+            loadData();
+            lamMoiForm();
+        } else {
+            JOptionPane.showMessageDialog(view, "Cập nhật đồ uống thất bại!");
+        }
+    }
+
+    private void xoaDoUong() {
+        int row = view.getTable().getSelectedRow();
+
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn món cần xóa!");
+            return;
+        }
+
+        int doUongId = Integer.parseInt(
+                view.getTableModel().getValueAt(row, 0).toString()
+        );
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Bạn có chắc muốn xóa món này?",
+                "Xác nhận",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            boolean result = doUongDAO.delete(doUongId);
+
+            if (result) {
+                JOptionPane.showMessageDialog(view, "Xóa đồ uống thành công!");
+                loadData();
+                lamMoiForm();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Xóa thất bại! Có thể món này đang nằm trong hóa đơn."
+                );
+            }
+        }
+    }
+
+    private void timKiem() {
+        String keyword = view.getTxtTimKiem().getText().trim();
+        if (keyword.isEmpty()) {
+            loadData();
+            return;
+        }
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Vui lòng nhập tên món cần tìm!");
+            return;
+        }
+
+        DefaultTableModel model = view.getTableModel();
+        model.setRowCount(0);
+
+        List<DoUong> danhSach = doUongDAO.searchByName(keyword);
+
+        if (danhSach.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Không tìm thấy món!");
+            return;
+        }
+
+        for (DoUong du : danhSach) {
+            String tenLoai = mapLoaiIdTen.getOrDefault(
+                    du.getLoaiId(),
+                    String.valueOf(du.getLoaiId())
+            );
+
+            model.addRow(new Object[]{
+                    du.getDoUongId(),
+                    du.getMaMon(),
+                    du.getTenMon(),
+                    tenLoai,
+                    du.getDonGia(),
+                    du.getDonViTinh(),
+                    hienThiTrangThai(du.getTrangThai())
+            });
+        }
+    }
+
+    private void lamMoiForm() {
+        view.getTxtMaMon().setText("");
+        view.getTxtTenMon().setText("");
+        view.getTxtDonGia().setText("");
+        view.getTxtDonViTinh().setText("");
+        view.getTxtTimKiem().setText("");
+
+        if (view.getCboLoaiDoUong().getItemCount() > 0) {
+            view.getCboLoaiDoUong().setSelectedIndex(0);
+        }
+
+        view.getCboTrangThai().setSelectedIndex(0);
+        view.getTable().clearSelection();
+    }
+
+    private void hienThiDongDuocChon() {
+        int row = view.getTable().getSelectedRow();
+
+        if (row == -1) {
+            return;
+        }
+
+        DefaultTableModel model = view.getTableModel();
+
+        view.getTxtMaMon().setText(model.getValueAt(row, 1).toString());
+        view.getTxtTenMon().setText(model.getValueAt(row, 2).toString());
+        view.getTxtDonGia().setText(model.getValueAt(row, 4).toString());
+        view.getTxtDonViTinh().setText(model.getValueAt(row, 5).toString());
+        view.getCboTrangThai().setSelectedItem(model.getValueAt(row, 6).toString());
+
+        String tenLoai = model.getValueAt(row, 3).toString();
+        chonLoaiTheoTen(tenLoai);
+    }
+
+    private int layLoaiIdDangChon() {
+        Object selected = view.getCboLoaiDoUong().getSelectedItem();
+
+        if (selected == null) {
+            return -1;
+        }
+
+        try {
+            String value = selected.toString();
+
+            // Dạng "1 - Cà phê"
+            String idText = value.split(" - ")[0];
+
+            return Integer.parseInt(idText);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private void chonLoaiTheoTen(String tenLoai) {
+        JComboBox<String> combo = view.getCboLoaiDoUong();
+
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            String item = combo.getItemAt(i);
+
+            if (item.endsWith(" - " + tenLoai)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private String chuyenTrangThaiSangDB(String trangThaiUI) {
+        if (trangThaiUI.equals("Đang bán")) {
+            return "ConBan";
+        }
+
+        return "NgungBan";
+    }
+
+    private String hienThiTrangThai(String trangThaiDB) {
+        if (trangThaiDB.equals("ConBan")) {
+            return "Đang bán";
+        }
+
+        return "Ngừng bán";
+    }
+    
+}
