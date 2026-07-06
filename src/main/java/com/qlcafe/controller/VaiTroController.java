@@ -46,7 +46,6 @@ public class VaiTroController {
         initEvents();
         apDungPhanQuyen();
         loadData();
-        loadDanhSachVaiTroSaoChep();
     }
 
     /** Disable các nút thao tác mà tài khoản đang đăng nhập không có quyền tương ứng. */
@@ -124,6 +123,9 @@ public class VaiTroController {
         });
         view.getBtnTim().addActionListener(e -> timKiem());
         view.getBtnLuuQuyen().addActionListener(e -> luuQuyen());
+        view.getBtnChonTatCa().addActionListener(e -> chonTatCaNhomDangMo(true));
+        view.getBtnBoChonTatCa().addActionListener(e -> chonTatCaNhomDangMo(false));
+        view.getBtnSaoChepQuyen().addActionListener(e -> saoChepQuyen());
 
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -134,6 +136,7 @@ public class VaiTroController {
 
     private void loadData() {
         hienThiDanhSach(dao.getAll());
+        loadDanhSachVaiTroSaoChep();
     }
 
     private void hienThiDanhSach(List<VaiTro> danhSach) {
@@ -349,6 +352,75 @@ public class VaiTroController {
         for (Map.Entry<Integer, JCheckBox> entry : checkboxTheoQuyenId.entrySet()) {
             entry.getValue().setSelected(quyenDaGan.contains(entry.getKey()));
         }
+    }
+
+    /** Tick/bỏ tick toàn bộ checkbox thuộc đúng tab (nhóm quyền) đang mở - không đụng các tab khác. */
+    private void chonTatCaNhomDangMo(boolean chon) {
+        int viTriTab = view.getTabQuyen().getSelectedIndex();
+        if (viTriTab == -1) return;
+
+        String tenNhom = view.getTabQuyen().getTitleAt(viTriTab);
+        List<JCheckBox> danhSach = checkboxTheoNhom.get(tenNhom);
+        if (danhSach == null) return;
+
+        for (JCheckBox cb : danhSach) {
+            cb.setSelected(chon);
+        }
+    }
+
+    private void loadDanhSachVaiTroSaoChep() {
+        view.getCboSaoChepTuVaiTro().removeAllItems();
+        for (VaiTro vt : dao.getAll()) {
+            view.getCboSaoChepTuVaiTro().addItem(vt.getVaiTroId() + " - " + vt.getTenVaiTro());
+        }
+    }
+
+    /**
+     * Nạp lại checkbox theo đúng quyền của vai trò được chọn ở combo "Sao chép quyền từ".
+     * CHỈ cập nhật các checkbox đang hiển thị - phải bấm "Lưu quyền" mới thật sự ghi xuống DB,
+     * để admin còn cơ hội xem lại/chỉnh sửa trước khi lưu.
+     */
+    private void saoChepQuyen() {
+        int row = view.getTable().getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn vai trò đích (bên trái) cần áp dụng quyền sao chép!");
+            return;
+        }
+
+        Object selected = view.getCboSaoChepTuVaiTro().getSelectedItem();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(view, "Vui lòng chọn vai trò nguồn cần sao chép quyền!");
+            return;
+        }
+
+        int nguonVaiTroId;
+        try {
+            nguonVaiTroId = Integer.parseInt(selected.toString().split(" - ")[0]);
+        } catch (Exception ex) {
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Sao chép toàn bộ quyền từ \"" + selected + "\" vào form đang chỉnh sửa?\n"
+                        + "(Chưa lưu xuống CSDL - bấm \"Lưu quyền\" sau khi kiểm tra lại.)",
+                "Xác nhận sao chép quyền",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        Set<Integer> quyenNguon = new HashSet<>();
+        for (Quyen q : quyenDAO.getByVaiTroId(nguonVaiTroId)) {
+            quyenNguon.add(q.getQuyenId());
+        }
+
+        for (Map.Entry<Integer, JCheckBox> entry : checkboxTheoQuyenId.entrySet()) {
+            entry.getValue().setSelected(quyenNguon.contains(entry.getKey()));
+        }
+
+        JOptionPane.showMessageDialog(view,
+                "Đã sao chép " + quyenNguon.size() + " quyền vào form. Bấm \"Lưu quyền\" để áp dụng.");
     }
 
     /** Chọn lại đúng dòng vừa thêm/sửa theo tên (tên vai trò là duy nhất) để nạp lại quyền. */
