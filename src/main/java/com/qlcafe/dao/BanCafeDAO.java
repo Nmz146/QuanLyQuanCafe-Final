@@ -164,6 +164,28 @@ public class BanCafeDAO {
         return false;
     }
 
+    public boolean existsMaBanKhacId(String maBan, int excludeId) {
+        String sql = "SELECT COUNT(*) FROM ban_cafe WHERE ma_ban = ? AND ban_id <> ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, maBan);
+            ps.setInt(2, excludeId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     public List<BanCafe> search(String keyword) {
         List<BanCafe> list = new ArrayList<>();
 

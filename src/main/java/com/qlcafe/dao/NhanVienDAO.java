@@ -208,6 +208,77 @@ public class NhanVienDAO {
         return false;
     }
 
+    public boolean existsMaNvKhacId(String maNv, int excludeId) {
+
+        String sql = "SELECT COUNT(*) FROM nhan_vien WHERE ma_nv=? AND nhan_vien_id<>?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, maNv);
+            ps.setInt(2, excludeId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean existsEmail(String email, int excludeId) {
+        if (email == null || email.isEmpty()) return false;
+
+        String sql = "SELECT COUNT(*) FROM nhan_vien WHERE email=? AND nhan_vien_id<>?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, email);
+            ps.setInt(2, excludeId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    public boolean existsSoDienThoai(String soDienThoai, int excludeId) {
+        if (soDienThoai == null || soDienThoai.isEmpty()) return false;
+
+        String sql = "SELECT COUNT(*) FROM nhan_vien WHERE so_dien_thoai=? AND nhan_vien_id<>?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, soDienThoai);
+            ps.setInt(2, excludeId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
     private NhanVien mapResultSet(ResultSet rs) throws SQLException {
 
         NhanVien nv = new NhanVien();

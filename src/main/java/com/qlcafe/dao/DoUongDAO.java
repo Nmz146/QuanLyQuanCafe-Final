@@ -211,4 +211,26 @@ public boolean existsMaMon(String maMon) {
 
     return false;
 }
+
+public boolean existsMaMonKhacId(String maMon, int excludeId) {
+    String sql = "SELECT COUNT(*) FROM do_uong WHERE ma_mon = ? AND do_uong_id <> ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, maMon);
+        ps.setInt(2, excludeId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return false;
+}
 }

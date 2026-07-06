@@ -122,6 +122,11 @@ public class BanCafeController {
                 view.getTableModel().getValueAt(row, 0).toString()
         );
 
+        if (dao.existsMaBanKhacId(maBan, banId)) {
+            JOptionPane.showMessageDialog(view, "Mã bàn đã tồn tại!");
+            return;
+        }
+
         BanCafe ban = new BanCafe();
         ban.setBanId(banId);
         ban.setMaBan(maBan);

@@ -59,6 +59,11 @@ public class LoaiDoUongController {
             return;
         }
 
+        if (dao.existsByName(tenLoai)) {
+            JOptionPane.showMessageDialog(view, "Tên loại đồ uống đã tồn tại!");
+            return;
+        }
+
         LoaiDoUong loai = new LoaiDoUong();
         loai.setTenLoai(tenLoai);
 
@@ -70,10 +75,6 @@ public class LoaiDoUongController {
             lamMoi();
         } else {
             JOptionPane.showMessageDialog(view, "Lỗi");
-        }
-        if (dao.existsByName(tenLoai)) {
-            JOptionPane.showMessageDialog(view, "Tên loại đồ uống đã tồn tại!");
-            return;
         }
     }
 
@@ -95,6 +96,11 @@ public class LoaiDoUongController {
         int loaiId = Integer.parseInt(
                 view.getTableModel().getValueAt(row, 0).toString()
         );
+
+        if (dao.existsByNameKhacId(tenLoai, loaiId)) {
+            JOptionPane.showMessageDialog(view, "Tên loại đồ uống đã tồn tại!");
+            return;
+        }
 
         LoaiDoUong loai = new LoaiDoUong();
         loai.setLoaiId(loaiId);

@@ -6,6 +6,8 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.Calendar;
+import java.util.Date;
 
 public class NhanVienPanel extends JPanel {
 
@@ -14,6 +16,9 @@ public class NhanVienPanel extends JPanel {
     private JTextField txtSoDienThoai;
     private JTextField txtEmail;
     private JTextField txtChucVu;
+    private JTextField txtDiaChi;
+    private JSpinner spnNgaySinh;
+    private JSpinner spnNgayVaoLam;
 
     private JComboBox<String> cboGioiTinh;
     private JComboBox<String> cboTrangThai;
@@ -39,18 +44,20 @@ public class NhanVienPanel extends JPanel {
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ NHÂN VIÊN");
         add(lblTitle, BorderLayout.NORTH);
 
-        JPanel formPanel = new JPanel(new GridLayout(4,4,10,10));
+        JPanel formPanel = new JPanel(new GridLayout(5,4,10,10));
 
         txtMaNV = new JTextField();
         txtHoTen = new JTextField();
         txtSoDienThoai = new JTextField();
         txtEmail = new JTextField();
         txtChucVu = new JTextField();
+        txtDiaChi = new JTextField();
         Theme.styleONhap(txtMaNV);
         Theme.styleONhap(txtHoTen);
         Theme.styleONhap(txtSoDienThoai);
         Theme.styleONhap(txtEmail);
         Theme.styleONhap(txtChucVu);
+        Theme.styleONhap(txtDiaChi);
 
         cboGioiTinh = new JComboBox<>(new String[]{
                 "Nam",
@@ -65,6 +72,14 @@ public class NhanVienPanel extends JPanel {
         Theme.styleComboBox(cboGioiTinh);
         Theme.styleComboBox(cboTrangThai);
 
+        spnNgaySinh = new JSpinner(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
+        spnNgaySinh.setEditor(new JSpinner.DateEditor(spnNgaySinh, "yyyy-MM-dd"));
+        Theme.styleSpinner(spnNgaySinh);
+
+        spnNgayVaoLam = new JSpinner(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
+        spnNgayVaoLam.setEditor(new JSpinner.DateEditor(spnNgayVaoLam, "yyyy-MM-dd"));
+        Theme.styleSpinner(spnNgayVaoLam);
+
         formPanel.add(Theme.taoNhan("Mã NV"));
         formPanel.add(txtMaNV);
 
@@ -74,14 +89,23 @@ public class NhanVienPanel extends JPanel {
         formPanel.add(Theme.taoNhan("Giới tính"));
         formPanel.add(cboGioiTinh);
 
+        formPanel.add(Theme.taoNhan("Ngày sinh"));
+        formPanel.add(spnNgaySinh);
+
         formPanel.add(Theme.taoNhan("SĐT"));
         formPanel.add(txtSoDienThoai);
 
         formPanel.add(Theme.taoNhan("Email"));
         formPanel.add(txtEmail);
 
+        formPanel.add(Theme.taoNhan("Địa chỉ"));
+        formPanel.add(txtDiaChi);
+
         formPanel.add(Theme.taoNhan("Chức vụ"));
         formPanel.add(txtChucVu);
+
+        formPanel.add(Theme.taoNhan("Ngày vào làm"));
+        formPanel.add(spnNgayVaoLam);
 
         formPanel.add(Theme.taoNhan("Trạng thái"));
         formPanel.add(cboTrangThai);
@@ -115,9 +139,12 @@ public class NhanVienPanel extends JPanel {
                 "Mã NV",
                 "Họ tên",
                 "Giới tính",
+                "Ngày sinh",
                 "SĐT",
                 "Email",
+                "Địa chỉ",
                 "Chức vụ",
+                "Ngày vào làm",
                 "Trạng thái"
         };
 
@@ -150,6 +177,18 @@ public class NhanVienPanel extends JPanel {
 
     public JTextField getTxtChucVu() {
         return txtChucVu;
+    }
+
+    public JTextField getTxtDiaChi() {
+        return txtDiaChi;
+    }
+
+    public JSpinner getSpnNgaySinh() {
+        return spnNgaySinh;
+    }
+
+    public JSpinner getSpnNgayVaoLam() {
+        return spnNgayVaoLam;
     }
 
     public JComboBox<String> getCboGioiTinh() {

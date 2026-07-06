@@ -50,9 +50,12 @@ public class NhanVienController {
                     nv.getMaNv(),
                     nv.getHoTen(),
                     hienThiGioiTinh(nv.getGioiTinh()),
+                    nv.getNgaySinh() == null ? "" : nv.getNgaySinh().toString(),
                     nv.getSoDienThoai(),
                     nv.getEmail(),
+                    nv.getDiaChi(),
                     nv.getChucVu(),
+                    nv.getNgayVaoLam() == null ? "" : nv.getNgayVaoLam().toString(),
                     hienThiTrangThai(nv.getTrangThai())
             });
         }
@@ -61,6 +64,8 @@ public class NhanVienController {
     private void themNhanVien() {
         String maNv = view.getTxtMaNV().getText().trim();
         String hoTen = view.getTxtHoTen().getText().trim();
+        String email = view.getTxtEmail().getText().trim();
+        String soDienThoai = view.getTxtSoDienThoai().getText().trim();
 
         if (maNv.isEmpty() || hoTen.isEmpty()) {
             JOptionPane.showMessageDialog(view, "Vui lòng nhập mã nhân viên và họ tên!");
@@ -69,6 +74,16 @@ public class NhanVienController {
 
         if (dao.existsMaNv(maNv)) {
             JOptionPane.showMessageDialog(view, "Mã nhân viên đã tồn tại!");
+            return;
+        }
+
+        if (dao.existsEmail(email, -1)) {
+            JOptionPane.showMessageDialog(view, "Email đã tồn tại!");
+            return;
+        }
+
+        if (dao.existsSoDienThoai(soDienThoai, -1)) {
+            JOptionPane.showMessageDialog(view, "Số điện thoại đã tồn tại!");
             return;
         }
 
@@ -101,6 +116,21 @@ public class NhanVienController {
                 view.getTableModel().getValueAt(row, 0).toString()
         );
         nv.setNhanVienId(nhanVienId);
+
+        if (dao.existsMaNvKhacId(nv.getMaNv(), nhanVienId)) {
+            JOptionPane.showMessageDialog(view, "Mã nhân viên đã tồn tại!");
+            return;
+        }
+
+        if (dao.existsEmail(nv.getEmail(), nhanVienId)) {
+            JOptionPane.showMessageDialog(view, "Email đã tồn tại!");
+            return;
+        }
+
+        if (dao.existsSoDienThoai(nv.getSoDienThoai(), nhanVienId)) {
+            JOptionPane.showMessageDialog(view, "Số điện thoại đã tồn tại!");
+            return;
+        }
 
         boolean result = dao.update(nv);
 
@@ -161,12 +191,20 @@ public class NhanVienController {
         nv.setMaNv(maNv);
         nv.setHoTen(hoTen);
         nv.setGioiTinh(chuyenGioiTinhSangDB(view.getCboGioiTinh().getSelectedItem().toString()));
+        nv.setNgaySinh(layNgayTuSpinner(view.getSpnNgaySinh()));
         nv.setSoDienThoai(view.getTxtSoDienThoai().getText().trim());
         nv.setEmail(view.getTxtEmail().getText().trim());
+        nv.setDiaChi(view.getTxtDiaChi().getText().trim());
         nv.setChucVu(view.getTxtChucVu().getText().trim());
+        nv.setNgayVaoLam(layNgayTuSpinner(view.getSpnNgayVaoLam()));
         nv.setTrangThai(chuyenTrangThaiSangDB(view.getCboTrangThai().getSelectedItem().toString()));
 
         return nv;
+    }
+
+    private LocalDate layNgayTuSpinner(JSpinner spinner) {
+        java.util.Date d = (java.util.Date) spinner.getValue();
+        return d.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
     }
 
     private void lamMoi() {
@@ -174,10 +212,13 @@ public class NhanVienController {
         view.getTxtHoTen().setText("");
         view.getTxtSoDienThoai().setText("");
         view.getTxtEmail().setText("");
+        view.getTxtDiaChi().setText("");
         view.getTxtChucVu().setText("");
 
         view.getCboGioiTinh().setSelectedIndex(0);
         view.getCboTrangThai().setSelectedIndex(0);
+        view.getSpnNgaySinh().setValue(new java.util.Date());
+        view.getSpnNgayVaoLam().setValue(new java.util.Date());
         view.getTable().clearSelection();
     }
 
@@ -190,10 +231,26 @@ public class NhanVienController {
         view.getTxtMaNV().setText(model.getValueAt(row, 1).toString());
         view.getTxtHoTen().setText(model.getValueAt(row, 2).toString());
         view.getCboGioiTinh().setSelectedItem(model.getValueAt(row, 3).toString());
-        view.getTxtSoDienThoai().setText(model.getValueAt(row, 4).toString());
-        view.getTxtEmail().setText(model.getValueAt(row, 5).toString());
-        view.getTxtChucVu().setText(model.getValueAt(row, 6).toString());
-        view.getCboTrangThai().setSelectedItem(model.getValueAt(row, 7).toString());
+        datGiaTriSpinner(view.getSpnNgaySinh(), model.getValueAt(row, 4).toString());
+        view.getTxtSoDienThoai().setText(model.getValueAt(row, 5).toString());
+        view.getTxtEmail().setText(model.getValueAt(row, 6).toString());
+        view.getTxtDiaChi().setText(model.getValueAt(row, 7).toString());
+        view.getTxtChucVu().setText(model.getValueAt(row, 8).toString());
+        datGiaTriSpinner(view.getSpnNgayVaoLam(), model.getValueAt(row, 9).toString());
+        view.getCboTrangThai().setSelectedItem(model.getValueAt(row, 10).toString());
+    }
+
+    private void datGiaTriSpinner(JSpinner spinner, String ngayText) {
+        if (ngayText == null || ngayText.isEmpty()) {
+            spinner.setValue(new java.util.Date());
+            return;
+        }
+        try {
+            LocalDate ld = LocalDate.parse(ngayText);
+            spinner.setValue(java.sql.Date.valueOf(ld));
+        } catch (Exception ex) {
+            spinner.setValue(new java.util.Date());
+        }
     }
 
     private String chuyenGioiTinhSangDB(String gioiTinhUI) {

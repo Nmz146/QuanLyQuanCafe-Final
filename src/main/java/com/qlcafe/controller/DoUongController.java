@@ -180,6 +180,11 @@ public class DoUongController {
                 view.getTableModel().getValueAt(row, 0).toString()
         );
 
+        if (doUongDAO.existsMaMonKhacId(maMon, doUongId)) {
+            JOptionPane.showMessageDialog(view, "Mã món đã tồn tại!");
+            return;
+        }
+
         int loaiId = layLoaiIdDangChon();
         if (loaiId == -1) {
             JOptionPane.showMessageDialog(view, "Vui lòng chọn loại đồ uống hợp lệ!");
