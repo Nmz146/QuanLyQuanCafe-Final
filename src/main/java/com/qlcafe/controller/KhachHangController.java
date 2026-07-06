@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.KhachHangDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.KhachHang;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.customer.KhachHangPanel;
 
 import javax.swing.*;
@@ -17,13 +20,25 @@ public class KhachHangController {
 
     private final KhachHangPanel view;
     private final KhachHangDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public KhachHangController(KhachHangPanel view) {
         this.view = view;
         this.dao = new KhachHangDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("khach_hang");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -73,6 +88,7 @@ public class KhachHangController {
         boolean result = dao.insert(kh);
 
         if (result) {
+            ghiNhatKy("Thêm khách hàng", 0, "Thêm khách hàng " + maKhachHang + " - " + hoTen);
             JOptionPane.showMessageDialog(view, "Thêm khách hàng thành công!");
             loadData();
             lamMoiForm();
@@ -112,6 +128,7 @@ public class KhachHangController {
         boolean result = dao.update(kh);
 
         if (result) {
+            ghiNhatKy("Cập nhật khách hàng", khachHangId, "Cập nhật khách hàng " + maKhachHang + " - " + hoTen);
             JOptionPane.showMessageDialog(view, "Cập nhật khách hàng thành công!");
             loadData();
             lamMoiForm();
@@ -145,6 +162,7 @@ public class KhachHangController {
             boolean result = dao.delete(khachHangId);
 
             if (result) {
+                ghiNhatKy("Xóa khách hàng", khachHangId, "Xóa khách hàng ID " + khachHangId);
                 JOptionPane.showMessageDialog(view, "Xóa khách hàng thành công!");
                 loadData();
                 lamMoiForm();

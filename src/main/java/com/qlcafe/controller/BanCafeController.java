@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.BanCafeDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.BanCafe;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.table.BanCafePanel;
 
 import javax.swing.*;
@@ -12,13 +15,25 @@ public class BanCafeController {
 
     private final BanCafePanel view;
     private final BanCafeDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public BanCafeController(BanCafePanel view) {
         this.view = view;
         this.dao = new BanCafeDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("ban_cafe");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -88,6 +103,7 @@ public class BanCafeController {
         boolean result = dao.insert(ban);
 
         if (result) {
+            ghiNhatKy("Thêm bàn", 0, "Thêm bàn " + ban.getMaBan() + " - " + ban.getTenBan());
             JOptionPane.showMessageDialog(view, "Thêm bàn thành công!");
             loadData();
             lamMoi();
@@ -140,6 +156,7 @@ public class BanCafeController {
         boolean result = dao.update(ban);
 
         if (result) {
+            ghiNhatKy("Cập nhật bàn", banId, "Cập nhật bàn " + ban.getMaBan() + " - " + ban.getTenBan());
             JOptionPane.showMessageDialog(view, "Cập nhật bàn thành công!");
             loadData();
             lamMoi();
@@ -174,6 +191,7 @@ public class BanCafeController {
         boolean result = dao.delete(banId);
 
         if (result) {
+            ghiNhatKy("Xóa bàn", banId, "Xóa bàn ID " + banId);
             JOptionPane.showMessageDialog(view, "Xóa bàn thành công!");
             loadData();
             lamMoi();

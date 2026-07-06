@@ -5,6 +5,7 @@ import com.qlcafe.model.NhanVienDangPhucVu;
 import com.qlcafe.util.DBConnection;
 
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -207,54 +208,71 @@ public class HoaDonDAO {
         return false;
     }
 
-    public List<HoaDon> getLichSuHoaDon() {
-        List<HoaDon> list = new ArrayList<>();
-
-        String sql = """
-                SELECT hoa_don_id, ma_hoa_don, ban_id, tai_khoan_id,
-                       loai_hoa_don, thoi_gian_mo, thoi_gian_thanh_toan,
-                       trang_thai, tong_tien
-                FROM hoa_don
-                WHERE trang_thai IN (N'DaThanhToan', N'DaHuy')
-                ORDER BY thoi_gian_thanh_toan DESC
-                """;
-
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                list.add(mapResultSet(rs));
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return list;
+    /**
+     * Lọc hóa đơn theo nhiều tiêu chí tùy chọn (truyền null để bỏ qua tiêu chí đó) - dùng chung
+     * cho cả màn "Hóa đơn" (chiLichSu=false, tất cả trạng thái, lọc theo thời gian mở) và
+     * "Lịch sử hóa đơn" (chiLichSu=true, chỉ DaThanhToan/DaHuy, lọc theo thời gian thanh toán).
+     * Luôn JOIN sang nhân viên để hiển thị tên thay vì tài khoản ID trần.
+     */
+    public List<HoaDon> locHoaDon(boolean chiLichSu, LocalDate tuNgay, LocalDate denNgay,
+                                   Integer nhanVienId, Integer banId) {
+        return locHoaDon(chiLichSu, tuNgay, denNgay, nhanVienId, banId, null);
     }
 
-    public List<HoaDon> searchLichSuHoaDon(String keyword) {
+    public List<HoaDon> locHoaDon(boolean chiLichSu, LocalDate tuNgay, LocalDate denNgay,
+                                   Integer nhanVienId, Integer banId, String maHoaDonKeyword) {
         List<HoaDon> list = new ArrayList<>();
 
-        String sql = """
-                SELECT hoa_don_id, ma_hoa_don, ban_id, tai_khoan_id,
-                       loai_hoa_don, thoi_gian_mo, thoi_gian_thanh_toan,
-                       trang_thai, tong_tien
-                FROM hoa_don
-                WHERE trang_thai IN (N'DaThanhToan', N'DaHuy')
-                  AND ma_hoa_don LIKE ?
-                ORDER BY thoi_gian_thanh_toan DESC
-                """;
+        String cotThoiGian = chiLichSu ? "hd.thoi_gian_thanh_toan" : "hd.thoi_gian_mo";
+
+        StringBuilder sql = new StringBuilder("""
+                SELECT hd.hoa_don_id, hd.ma_hoa_don, hd.ban_id, hd.tai_khoan_id,
+                       hd.loai_hoa_don, hd.thoi_gian_mo, hd.thoi_gian_thanh_toan,
+                       hd.trang_thai, hd.tong_tien,
+                       nv.nhan_vien_id, nv.ho_ten AS ten_nhan_vien
+                FROM hoa_don hd
+                JOIN tai_khoan tk ON hd.tai_khoan_id = tk.tai_khoan_id
+                JOIN nhan_vien nv ON tk.nhan_vien_id = nv.nhan_vien_id
+                WHERE 1 = 1
+                """);
+
+        if (chiLichSu) {
+            sql.append(" AND hd.trang_thai IN (N'DaThanhToan', N'DaHuy')");
+        }
+        if (tuNgay != null) {
+            sql.append(" AND CAST(").append(cotThoiGian).append(" AS DATE) >= ?");
+        }
+        if (denNgay != null) {
+            sql.append(" AND CAST(").append(cotThoiGian).append(" AS DATE) <= ?");
+        }
+        if (nhanVienId != null) {
+            sql.append(" AND nv.nhan_vien_id = ?");
+        }
+        if (banId != null) {
+            sql.append(" AND hd.ban_id = ?");
+        }
+        if (maHoaDonKeyword != null && !maHoaDonKeyword.isEmpty()) {
+            sql.append(" AND hd.ma_hoa_don LIKE ?");
+        }
+
+        sql.append(" ORDER BY hd.hoa_don_id DESC");
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
 
-            ps.setString(1, "%" + keyword + "%");
+            int i = 1;
+            if (tuNgay != null) ps.setDate(i++, Date.valueOf(tuNgay));
+            if (denNgay != null) ps.setDate(i++, Date.valueOf(denNgay));
+            if (nhanVienId != null) ps.setInt(i++, nhanVienId);
+            if (banId != null) ps.setInt(i++, banId);
+            if (maHoaDonKeyword != null && !maHoaDonKeyword.isEmpty()) ps.setString(i++, "%" + maHoaDonKeyword + "%");
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    list.add(mapResultSet(rs));
+                    HoaDon hd = mapResultSet(rs);
+                    hd.setNhanVienId(rs.getInt("nhan_vien_id"));
+                    hd.setTenNhanVien(rs.getString("ten_nhan_vien"));
+                    list.add(hd);
                 }
             }
 

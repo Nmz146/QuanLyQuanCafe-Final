@@ -1,9 +1,11 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.NhanVienDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.dao.TaiKhoanDAO;
 import com.qlcafe.dao.VaiTroDAO;
 import com.qlcafe.model.NhanVien;
+import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.model.TaiKhoan;
 import com.qlcafe.model.VaiTro;
 import com.qlcafe.util.Session;
@@ -23,17 +25,29 @@ public class TaiKhoanController {
     private final TaiKhoanDAO dao;
     private final NhanVienDAO nhanVienDAO;
     private final VaiTroDAO vaiTroDAO;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public TaiKhoanController(TaiKhoanPanel view) {
         this.view = view;
         this.dao = new TaiKhoanDAO();
         this.nhanVienDAO = new NhanVienDAO();
         this.vaiTroDAO = new VaiTroDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadNhanVien();
         loadVaiTro();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("tai_khoan");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -123,6 +137,7 @@ public class TaiKhoanController {
         boolean result = dao.insert(tk, matKhau);
 
         if (result) {
+            ghiNhatKy("Tạo tài khoản", 0, "Tạo tài khoản " + tenDangNhap);
             JOptionPane.showMessageDialog(view, "Tạo tài khoản thành công!");
             loadData();
             lamMoi();
@@ -177,6 +192,7 @@ public class TaiKhoanController {
         boolean result = dao.update(tk);
 
         if (result) {
+            ghiNhatKy("Cập nhật tài khoản", taiKhoanId, "Cập nhật tài khoản " + tenDangNhap);
             JOptionPane.showMessageDialog(view, "Cập nhật tài khoản thành công!");
             loadData();
             lamMoi();

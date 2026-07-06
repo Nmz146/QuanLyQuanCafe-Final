@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.LoaiDoUongDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.LoaiDoUong;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.menu.LoaiDoUongPanel;
 
 import javax.swing.*;
@@ -12,13 +15,25 @@ public class LoaiDoUongController {
 
     private final LoaiDoUongPanel view;
     private final LoaiDoUongDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public LoaiDoUongController(LoaiDoUongPanel view) {
         this.view = view;
         this.dao = new LoaiDoUongDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("loai_do_uong");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -70,6 +85,7 @@ public class LoaiDoUongController {
         boolean result = dao.insert(loai);
 
         if (result) {
+            ghiNhatKy("Thêm loại đồ uống", 0, "Thêm loại đồ uống " + tenLoai);
             JOptionPane.showMessageDialog(view, "Thêm loại đồ uống thành công!");
             loadData();
             lamMoi();
@@ -109,6 +125,7 @@ public class LoaiDoUongController {
         boolean result = dao.update(loai);
 
         if (result) {
+            ghiNhatKy("Cập nhật loại đồ uống", loaiId, "Cập nhật loại đồ uống " + tenLoai);
             JOptionPane.showMessageDialog(view, "Cập nhật loại đồ uống thành công!");
             loadData();
             lamMoi();
@@ -140,6 +157,7 @@ public class LoaiDoUongController {
             boolean result = dao.delete(loaiId);
 
             if (result) {
+                ghiNhatKy("Xóa loại đồ uống", loaiId, "Xóa loại đồ uống ID " + loaiId);
                 JOptionPane.showMessageDialog(view, "Xóa loại đồ uống thành công!");
                 loadData();
                 lamMoi();

@@ -2,9 +2,14 @@ package com.qlcafe.controller;
 
 import com.qlcafe.dao.BanCafeDAO;
 import com.qlcafe.dao.ChiTietHoaDonDAO;
+import com.qlcafe.dao.DoUongDAO;
 import com.qlcafe.dao.HoaDonDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.ChiTietHoaDon;
+import com.qlcafe.model.DoUong;
 import com.qlcafe.model.HoaDon;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.bill.ThanhToanPanel;
 
 import javax.swing.*;
@@ -19,8 +24,11 @@ public class ThanhToanController {
     private final HoaDonDAO hoaDonDAO;
     private final ChiTietHoaDonDAO chiTietHoaDonDAO;
     private final BanCafeDAO banCafeDAO;
+    private final DoUongDAO doUongDAO;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     private final Map<String, HoaDon> hoaDonMap = new HashMap<>();
+    private final Map<Integer, DoUong> doUongTheoId = new HashMap<>();
 
     private double tongTienHienTai = 0;
     private HoaDon hoaDonDangChon = null;
@@ -30,9 +38,19 @@ public class ThanhToanController {
         this.hoaDonDAO = new HoaDonDAO();
         this.chiTietHoaDonDAO = new ChiTietHoaDonDAO();
         this.banCafeDAO = new BanCafeDAO();
+        this.doUongDAO = new DoUongDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
+        loadDoUong();
         loadHoaDonDangPhucVu();
+    }
+
+    private void loadDoUong() {
+        doUongTheoId.clear();
+        for (DoUong du : doUongDAO.getAll()) {
+            doUongTheoId.put(du.getDoUongId(), du);
+        }
     }
 
     private void initEvents() {
@@ -124,9 +142,12 @@ public class ThanhToanController {
         for (ChiTietHoaDon ct : danhSach) {
             tongTienHienTai += ct.getThanhTien();
 
+            DoUong du = doUongTheoId.get(ct.getDoUongId());
+            String tenMon = du != null ? du.getTenMon() : ("Món #" + ct.getDoUongId());
+
             model.addRow(new Object[]{
                     stt++,
-                    "Mã đồ uống: " + ct.getDoUongId(),
+                    tenMon,
                     ct.getSoLuong(),
                     ct.getDonGia(),
                     ct.getThanhTien()
@@ -226,6 +247,15 @@ public class ThanhToanController {
                             "Trong"
                     );
                 }
+
+                NhatKyHoatDong log = new NhatKyHoatDong();
+                log.setTaiKhoanId(Session.getTaiKhoanId());
+                log.setHanhDong("Thanh toán hóa đơn");
+                log.setDoiTuong("hoa_don");
+                log.setDoiTuongId(hoaDonDangChon.getHoaDonId());
+                log.setNoiDung("Thanh toán hóa đơn " + hoaDonDangChon.getMaHoaDon()
+                        + " số tiền " + tongTienHienTai + " VNĐ");
+                nhatKyDAO.insert(log);
 
                 JOptionPane.showMessageDialog(view, "Thanh toán thành công!");
 

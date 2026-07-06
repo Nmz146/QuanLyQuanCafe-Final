@@ -38,6 +38,40 @@ public class ChiTietHoaDonDAO {
         return list;
     }
 
+    /** Giống getByHoaDonId nhưng JOIN sang do_uong để lấy tên món hiển thị (thay vì để trần mã đồ uống). */
+    public List<ChiTietHoaDon> getByHoaDonIdKemTenMon(int hoaDonId) {
+        List<ChiTietHoaDon> list = new ArrayList<>();
+
+        String sql = """
+                SELECT ct.chi_tiet_id, ct.hoa_don_id, ct.do_uong_id,
+                       ct.so_luong, ct.don_gia, ct.thanh_tien,
+                       d.ten_mon
+                FROM chi_tiet_hoa_don ct
+                JOIN do_uong d ON ct.do_uong_id = d.do_uong_id
+                WHERE ct.hoa_don_id = ?
+                ORDER BY ct.chi_tiet_id ASC
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, hoaDonId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ChiTietHoaDon ct = mapResultSet(rs);
+                    ct.setTenMon(rs.getString("ten_mon"));
+                    list.add(ct);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
     public boolean insert(ChiTietHoaDon ct) {
         String sql = """
                 INSERT INTO chi_tiet_hoa_don

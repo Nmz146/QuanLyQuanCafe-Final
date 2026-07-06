@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.NhaCungCapDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.NhaCungCap;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.supplier.NhaCungCapPanel;
 
 import javax.swing.*;
@@ -12,13 +15,25 @@ public class NhaCungCapController {
 
     private final NhaCungCapPanel view;
     private final NhaCungCapDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public NhaCungCapController(NhaCungCapPanel view) {
         this.view = view;
         this.dao = new NhaCungCapDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("nha_cung_cap");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -83,6 +98,7 @@ public class NhaCungCapController {
         boolean result = dao.insert(ncc);
 
         if (result) {
+            ghiNhatKy("Thêm nhà cung cấp", 0, "Thêm nhà cung cấp " + maNcc + " - " + tenNcc);
             JOptionPane.showMessageDialog(view, "Thêm nhà cung cấp thành công!");
             loadData();
             lamMoi();
@@ -130,6 +146,7 @@ public class NhaCungCapController {
         boolean result = dao.update(ncc);
 
         if (result) {
+            ghiNhatKy("Cập nhật nhà cung cấp", nhaCungCapId, "Cập nhật nhà cung cấp " + maNcc + " - " + tenNcc);
             JOptionPane.showMessageDialog(view, "Cập nhật nhà cung cấp thành công!");
             loadData();
             lamMoi();
@@ -161,6 +178,7 @@ public class NhaCungCapController {
             boolean result = dao.delete(nhaCungCapId);
 
             if (result) {
+                ghiNhatKy("Xóa nhà cung cấp", nhaCungCapId, "Xóa nhà cung cấp ID " + nhaCungCapId);
                 JOptionPane.showMessageDialog(view, "Xóa nhà cung cấp thành công!");
                 loadData();
                 lamMoi();

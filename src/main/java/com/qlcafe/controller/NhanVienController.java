@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.NhanVienDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.NhanVien;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.employee.NhanVienPanel;
 
 import javax.swing.*;
@@ -13,13 +16,25 @@ public class NhanVienController {
 
     private final NhanVienPanel view;
     private final NhanVienDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public NhanVienController(NhanVienPanel view) {
         this.view = view;
         this.dao = new NhanVienDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("nhan_vien");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -93,6 +108,7 @@ public class NhanVienController {
         boolean result = dao.insert(nv);
 
         if (result) {
+            ghiNhatKy("Thêm nhân viên", 0, "Thêm nhân viên " + nv.getMaNv() + " - " + nv.getHoTen());
             JOptionPane.showMessageDialog(view, "Thêm nhân viên thành công!");
             loadData();
             lamMoi();
@@ -135,6 +151,7 @@ public class NhanVienController {
         boolean result = dao.update(nv);
 
         if (result) {
+            ghiNhatKy("Cập nhật nhân viên", nhanVienId, "Cập nhật nhân viên " + nv.getMaNv() + " - " + nv.getHoTen());
             JOptionPane.showMessageDialog(view, "Cập nhật nhân viên thành công!");
             loadData();
             lamMoi();
@@ -167,6 +184,7 @@ public class NhanVienController {
         boolean result = dao.delete(nhanVienId);
 
         if (result) {
+            ghiNhatKy("Xóa nhân viên", nhanVienId, "Xóa nhân viên ID " + nhanVienId);
             JOptionPane.showMessageDialog(view, "Xóa nhân viên thành công!");
             loadData();
             lamMoi();

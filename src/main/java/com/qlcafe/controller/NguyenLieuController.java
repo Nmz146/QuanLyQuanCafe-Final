@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.NguyenLieuDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.NguyenLieu;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.inventory.NguyenLieuPanel;
 
 import javax.swing.*;
@@ -12,13 +15,25 @@ public class NguyenLieuController {
 
     private final NguyenLieuPanel view;
     private final NguyenLieuDAO nguyenLieuDAO;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public NguyenLieuController(NguyenLieuPanel view) {
         this.view = view;
         this.nguyenLieuDAO = new NguyenLieuDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("nguyen_lieu");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -100,6 +115,7 @@ public class NguyenLieuController {
         boolean result = nguyenLieuDAO.insert(nl);
 
         if (result) {
+            ghiNhatKy("Thêm nguyên liệu", 0, "Thêm nguyên liệu " + maNguyenLieu + " - " + tenNguyenLieu);
             JOptionPane.showMessageDialog(view, "Thêm nguyên liệu thành công!");
             loadData();
             lamMoiForm();
@@ -154,6 +170,7 @@ public class NguyenLieuController {
         boolean result = nguyenLieuDAO.update(nl);
 
         if (result) {
+            ghiNhatKy("Cập nhật nguyên liệu", nguyenLieuId, "Cập nhật nguyên liệu " + maNguyenLieu + " - " + tenNguyenLieu);
             JOptionPane.showMessageDialog(view, "Cập nhật nguyên liệu thành công!");
             loadData();
             lamMoiForm();
@@ -185,6 +202,7 @@ public class NguyenLieuController {
             boolean result = nguyenLieuDAO.delete(nguyenLieuId);
 
             if (result) {
+                ghiNhatKy("Xóa nguyên liệu", nguyenLieuId, "Xóa nguyên liệu ID " + nguyenLieuId);
                 JOptionPane.showMessageDialog(view, "Xóa nguyên liệu thành công!");
                 loadData();
                 lamMoiForm();

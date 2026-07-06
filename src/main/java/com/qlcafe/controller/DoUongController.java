@@ -2,8 +2,11 @@ package com.qlcafe.controller;
 
 import com.qlcafe.dao.DoUongDAO;
 import com.qlcafe.dao.LoaiDoUongDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.DoUong;
 import com.qlcafe.model.LoaiDoUong;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.menu.DoUongPanel;
 
 import javax.swing.*;
@@ -17,6 +20,7 @@ public class DoUongController {
     private final DoUongPanel view;
     private final DoUongDAO doUongDAO;
     private final LoaiDoUongDAO loaiDoUongDAO;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     private final Map<Integer, String> mapLoaiIdTen = new HashMap<>();
 
@@ -24,10 +28,21 @@ public class DoUongController {
         this.view = view;
         this.doUongDAO = new DoUongDAO();
         this.loaiDoUongDAO = new LoaiDoUongDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadLoaiDoUong();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("do_uong");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -138,6 +153,7 @@ public class DoUongController {
         boolean result = doUongDAO.insert(du);
 
         if (result) {
+            ghiNhatKy("Thêm đồ uống", 0, "Thêm đồ uống " + du.getMaMon() + " - " + du.getTenMon());
             JOptionPane.showMessageDialog(view, "Thêm đồ uống thành công!");
             loadData();
             lamMoiForm();
@@ -206,6 +222,7 @@ public class DoUongController {
         boolean result = doUongDAO.update(du);
 
         if (result) {
+            ghiNhatKy("Cập nhật đồ uống", doUongId, "Cập nhật đồ uống " + du.getMaMon() + " - " + du.getTenMon());
             JOptionPane.showMessageDialog(view, "Cập nhật đồ uống thành công!");
             loadData();
             lamMoiForm();
@@ -237,6 +254,7 @@ public class DoUongController {
             boolean result = doUongDAO.delete(doUongId);
 
             if (result) {
+                ghiNhatKy("Xóa đồ uống", doUongId, "Xóa đồ uống ID " + doUongId);
                 JOptionPane.showMessageDialog(view, "Xóa đồ uống thành công!");
                 loadData();
                 lamMoiForm();

@@ -4,10 +4,12 @@ import com.qlcafe.dao.BanCafeDAO;
 import com.qlcafe.dao.ChiTietHoaDonDAO;
 import com.qlcafe.dao.DoUongDAO;
 import com.qlcafe.dao.HoaDonDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.BanCafe;
 import com.qlcafe.model.ChiTietHoaDon;
 import com.qlcafe.model.DoUong;
 import com.qlcafe.model.HoaDon;
+import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.util.Session;
 import com.qlcafe.view.pos.POSPanel;
 
@@ -35,6 +37,7 @@ public class POSController {
     private final DoUongDAO doUongDAO = new DoUongDAO();
     private final HoaDonDAO hoaDonDAO = new HoaDonDAO();
     private final ChiTietHoaDonDAO chiTietHoaDonDAO = new ChiTietHoaDonDAO();
+    private final NhatKyHoatDongDAO nhatKyDAO = new NhatKyHoatDongDAO();
 
     private final List<BanCafe> danhSachBan = new ArrayList<>();
     private final List<DoUong> danhSachDoUongDangBan = new ArrayList<>();
@@ -210,6 +213,8 @@ public class POSController {
 
             hd.setHoaDonId(hoaDonId);
             hoaDonHienTai = hd;
+
+            ghiNhatKy("Tạo hóa đơn", "hoa_don", hoaDonId, "Tạo hóa đơn " + hd.getMaHoaDon());
         }
 
         ChiTietHoaDon ct = new ChiTietHoaDon();
@@ -259,6 +264,7 @@ public class POSController {
         if (conLai.isEmpty()) {
             // Hóa đơn không còn món nào -> hủy hóa đơn và trả bàn về Trống
             hoaDonDAO.huyHoaDon(hoaDonId);
+            ghiNhatKy("Hủy hóa đơn", "hoa_don", hoaDonId, "Hủy hóa đơn do xóa hết món");
 
             Integer banId = layBanIdDangChon();
             if (banId != null) {
@@ -313,6 +319,7 @@ public class POSController {
         int hoaDonId = hoaDonHienTai.getHoaDonId();
         chiTietHoaDonDAO.deleteByHoaDonId(hoaDonId);
         hoaDonDAO.huyHoaDon(hoaDonId);
+        ghiNhatKy("Hủy hóa đơn", "hoa_don", hoaDonId, "Làm mới/hủy hóa đơn " + hoaDonHienTai.getMaHoaDon());
 
         Integer banId = layBanIdDangChon();
         if (banId != null) {
@@ -361,6 +368,9 @@ public class POSController {
             return;
         }
 
+        ghiNhatKy("Thanh toán hóa đơn", "hoa_don", hoaDonHienTai.getHoaDonId(),
+                "Thanh toán hóa đơn " + hoaDonHienTai.getMaHoaDon() + " số tiền " + tongTienChinhXac + " VNĐ");
+
         if (banId != null) {
             banCafeDAO.updateTrangThai(banId, "Trong");
         }
@@ -381,6 +391,16 @@ public class POSController {
             view.getCboBan().setSelectedIndex(0);
             taiHoaDonTheoBanDangChon();
         }
+    }
+
+    private void ghiNhatKy(String hanhDong, String doiTuong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong(doiTuong);
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private Integer layBanIdDangChon() {

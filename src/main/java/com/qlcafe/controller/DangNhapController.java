@@ -1,6 +1,8 @@
 package com.qlcafe.controller;
 
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.dao.TaiKhoanDAO;
+import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.model.TaiKhoan;
 import com.qlcafe.view.LoginFrame;
 import com.qlcafe.view.MainFrame;
@@ -11,10 +13,12 @@ public class DangNhapController {
 
     private final LoginFrame loginFrame;
     private final TaiKhoanDAO taiKhoanDAO;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public DangNhapController(LoginFrame loginFrame) {
         this.loginFrame = loginFrame;
         this.taiKhoanDAO = new TaiKhoanDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
     }
@@ -40,6 +44,14 @@ public class DangNhapController {
 
         if (taiKhoan != null) {
             com.qlcafe.util.Session.dangNhap(taiKhoan);
+
+            NhatKyHoatDong log = new NhatKyHoatDong();
+            log.setTaiKhoanId(taiKhoan.getTaiKhoanId());
+            log.setHanhDong("Đăng nhập");
+            log.setDoiTuong("tai_khoan");
+            log.setDoiTuongId(taiKhoan.getTaiKhoanId());
+            log.setNoiDung(taiKhoan.getHoTenNhanVien() + " (" + taiKhoan.getTenDangNhap() + ") đăng nhập hệ thống");
+            nhatKyDAO.insert(log);
 
             loginFrame.dispose();
 

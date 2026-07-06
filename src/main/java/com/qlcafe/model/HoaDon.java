@@ -14,6 +14,10 @@ public class HoaDon {
     private String trangThai;
     private double tongTien;
 
+    // Trường tiện ích, nạp kèm khi JOIN để hiển thị/lọc - không map cột riêng trong bảng hoa_don
+    private String tenNhanVien;
+    private int nhanVienId;
+
     public HoaDon() {
     }
 
@@ -102,5 +106,21 @@ public class HoaDon {
 
     public void setTongTien(double tongTien) {
         this.tongTien = tongTien;
+    }
+
+    public String getTenNhanVien() {
+        return tenNhanVien;
+    }
+
+    public void setTenNhanVien(String tenNhanVien) {
+        this.tenNhanVien = tenNhanVien;
+    }
+
+    public int getNhanVienId() {
+        return nhanVienId;
+    }
+
+    public void setNhanVienId(int nhanVienId) {
+        this.nhanVienId = nhanVienId;
     }
 }

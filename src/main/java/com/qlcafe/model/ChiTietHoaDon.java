@@ -9,6 +9,9 @@ public class ChiTietHoaDon {
     private double donGia;
     private double thanhTien;
 
+    // Trường tiện ích, nạp kèm khi JOIN để hiển thị - không map cột riêng
+    private String tenMon;
+
     public ChiTietHoaDon() {
     }
 
@@ -68,5 +71,13 @@ public class ChiTietHoaDon {
 
     public void setThanhTien(double thanhTien) {
         this.thanhTien = thanhTien;
+    }
+
+    public String getTenMon() {
+        return tenMon;
+    }
+
+    public void setTenMon(String tenMon) {
+        this.tenMon = tenMon;
     }
 }
