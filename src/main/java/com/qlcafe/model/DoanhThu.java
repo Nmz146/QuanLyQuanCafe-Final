@@ -7,6 +7,9 @@ public class DoanhThu {
     private int soHoaDon;
     private double tongDoanhThu;
 
+    // Dùng khi thống kê theo tháng/năm (nhãn "2026-07" hoặc "2026") thay vì một ngày cụ thể
+    private String nhan;
+
     public DoanhThu() {
     }
 
@@ -38,5 +41,13 @@ public class DoanhThu {
 
     public void setTongDoanhThu(double tongDoanhThu) {
         this.tongDoanhThu = tongDoanhThu;
+    }
+
+    public String getNhan() {
+        return nhan;
+    }
+
+    public void setNhan(String nhan) {
+        this.nhan = nhan;
     }
 }

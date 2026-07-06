@@ -231,6 +231,7 @@ public class TaiKhoanController {
         boolean result = dao.doiMatKhau(taiKhoanId, matKhauMoi);
 
         if (result) {
+            ghiNhatKy("Đổi mật khẩu", taiKhoanId, "Đổi mật khẩu tài khoản ID " + taiKhoanId);
             JOptionPane.showMessageDialog(view, "Đổi mật khẩu thành công!");
             view.getTxtMatKhau().setText("");
         } else {
@@ -267,6 +268,7 @@ public class TaiKhoanController {
         boolean result = dao.delete(taiKhoanId);
 
         if (result) {
+            ghiNhatKy("Xóa tài khoản", taiKhoanId, "Xóa tài khoản ID " + taiKhoanId);
             JOptionPane.showMessageDialog(view, "Xóa tài khoản thành công!");
             loadData();
             lamMoi();

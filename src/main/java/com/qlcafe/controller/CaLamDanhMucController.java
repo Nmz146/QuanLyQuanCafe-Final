@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.CaLamDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.CaLam;
+import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.employee.CaLamDanhMucPanel;
 
 import javax.swing.*;
@@ -15,15 +18,27 @@ public class CaLamDanhMucController {
 
     private final CaLamDanhMucPanel view;
     private final CaLamDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     private List<CaLam> danhSachDangHienThi;
 
     public CaLamDanhMucController(CaLamDanhMucPanel view) {
         this.view = view;
         this.dao = new CaLamDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("ca_lam");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -87,6 +102,7 @@ public class CaLamDanhMucController {
         boolean result = dao.insert(ca);
 
         if (result) {
+            ghiNhatKy("Thêm ca làm", 0, "Thêm ca làm " + tenCa);
             JOptionPane.showMessageDialog(view, "Thêm ca làm thành công!");
             loadData();
             lamMoi();
@@ -135,6 +151,7 @@ public class CaLamDanhMucController {
         boolean result = dao.update(ca);
 
         if (result) {
+            ghiNhatKy("Cập nhật ca làm", caLamId, "Cập nhật ca làm " + tenCa);
             JOptionPane.showMessageDialog(view, "Cập nhật ca làm thành công!");
             loadData();
             lamMoi();
@@ -167,6 +184,7 @@ public class CaLamDanhMucController {
         boolean result = dao.delete(caLamId);
 
         if (result) {
+            ghiNhatKy("Xóa ca làm", caLamId, "Xóa ca làm ID " + caLamId);
             JOptionPane.showMessageDialog(view, "Xóa ca làm thành công!");
             loadData();
             lamMoi();

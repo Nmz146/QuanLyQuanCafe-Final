@@ -1,6 +1,8 @@
 package com.qlcafe.dao;
 
 import com.qlcafe.model.DoanhThu;
+import com.qlcafe.model.DoanhThuTheoLoai;
+import com.qlcafe.model.TopDoUong;
 import com.qlcafe.util.DBConnection;
 
 import java.sql.*;
@@ -9,6 +11,191 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DoanhThuDAO {
+
+    public List<DoanhThu> thongKeTheoThang(LocalDate tuNgay, LocalDate denNgay) {
+        List<DoanhThu> list = new ArrayList<>();
+
+        String sql = """
+                SELECT FORMAT(thoi_gian_thanh_toan, 'yyyy-MM') AS nhan,
+                       COUNT(*) AS so_hoa_don,
+                       SUM(tong_tien) AS tong_doanh_thu
+                FROM hoa_don
+                WHERE trang_thai = N'DaThanhToan'
+                  AND CAST(thoi_gian_thanh_toan AS DATE) BETWEEN ? AND ?
+                GROUP BY FORMAT(thoi_gian_thanh_toan, 'yyyy-MM')
+                ORDER BY nhan
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setDate(1, Date.valueOf(tuNgay));
+            ps.setDate(2, Date.valueOf(denNgay));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DoanhThu dt = new DoanhThu();
+                    dt.setNhan(rs.getString("nhan"));
+                    dt.setSoHoaDon(rs.getInt("so_hoa_don"));
+                    dt.setTongDoanhThu(rs.getDouble("tong_doanh_thu"));
+                    list.add(dt);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    public List<DoanhThu> thongKeTheoNam(LocalDate tuNgay, LocalDate denNgay) {
+        List<DoanhThu> list = new ArrayList<>();
+
+        String sql = """
+                SELECT FORMAT(thoi_gian_thanh_toan, 'yyyy') AS nhan,
+                       COUNT(*) AS so_hoa_don,
+                       SUM(tong_tien) AS tong_doanh_thu
+                FROM hoa_don
+                WHERE trang_thai = N'DaThanhToan'
+                  AND CAST(thoi_gian_thanh_toan AS DATE) BETWEEN ? AND ?
+                GROUP BY FORMAT(thoi_gian_thanh_toan, 'yyyy')
+                ORDER BY nhan
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setDate(1, Date.valueOf(tuNgay));
+            ps.setDate(2, Date.valueOf(denNgay));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DoanhThu dt = new DoanhThu();
+                    dt.setNhan(rs.getString("nhan"));
+                    dt.setSoHoaDon(rs.getInt("so_hoa_don"));
+                    dt.setTongDoanhThu(rs.getDouble("tong_doanh_thu"));
+                    list.add(dt);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    /** Doanh thu và số lượng bán gộp theo loại đồ uống, sắp xếp giảm dần theo doanh thu. */
+    public List<DoanhThuTheoLoai> doanhThuTheoLoaiDoUong(LocalDate tuNgay, LocalDate denNgay) {
+        List<DoanhThuTheoLoai> list = new ArrayList<>();
+
+        String sql = """
+                SELECT l.ten_loai,
+                       SUM(ct.so_luong) AS so_luong_ban,
+                       SUM(ct.thanh_tien) AS tong_tien
+                FROM chi_tiet_hoa_don ct
+                JOIN hoa_don hd ON ct.hoa_don_id = hd.hoa_don_id
+                JOIN do_uong d ON ct.do_uong_id = d.do_uong_id
+                JOIN loai_do_uong l ON d.loai_id = l.loai_id
+                WHERE hd.trang_thai = N'DaThanhToan'
+                  AND CAST(hd.thoi_gian_thanh_toan AS DATE) BETWEEN ? AND ?
+                GROUP BY l.ten_loai
+                ORDER BY tong_tien DESC
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setDate(1, Date.valueOf(tuNgay));
+            ps.setDate(2, Date.valueOf(denNgay));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DoanhThuTheoLoai dt = new DoanhThuTheoLoai();
+                    dt.setTenLoai(rs.getString("ten_loai"));
+                    dt.setSoLuongBan(rs.getInt("so_luong_ban"));
+                    dt.setTongTien(rs.getDouble("tong_tien"));
+                    list.add(dt);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    /** Top N đồ uống bán chạy nhất (theo số lượng bán) trong khoảng thời gian. */
+    public List<TopDoUong> topDoUongBanChay(LocalDate tuNgay, LocalDate denNgay, int limit) {
+        List<TopDoUong> list = new ArrayList<>();
+
+        String sql = """
+                SELECT TOP (?) d.ten_mon,
+                       SUM(ct.so_luong) AS so_luong_ban,
+                       SUM(ct.thanh_tien) AS tong_tien
+                FROM chi_tiet_hoa_don ct
+                JOIN hoa_don hd ON ct.hoa_don_id = hd.hoa_don_id
+                JOIN do_uong d ON ct.do_uong_id = d.do_uong_id
+                WHERE hd.trang_thai = N'DaThanhToan'
+                  AND CAST(hd.thoi_gian_thanh_toan AS DATE) BETWEEN ? AND ?
+                GROUP BY d.ten_mon
+                ORDER BY so_luong_ban DESC
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, limit);
+            ps.setDate(2, Date.valueOf(tuNgay));
+            ps.setDate(3, Date.valueOf(denNgay));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    TopDoUong td = new TopDoUong();
+                    td.setTenMon(rs.getString("ten_mon"));
+                    td.setSoLuongBan(rs.getInt("so_luong_ban"));
+                    td.setTongTien(rs.getDouble("tong_tien"));
+                    list.add(td);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    /** Tổng số món (số lượng) đã bán trong khoảng thời gian, dùng cho thẻ số liệu tổng quan. */
+    public int tongSoMonBan(LocalDate tuNgay, LocalDate denNgay) {
+        String sql = """
+                SELECT SUM(ct.so_luong) AS tong_so_mon
+                FROM chi_tiet_hoa_don ct
+                JOIN hoa_don hd ON ct.hoa_don_id = hd.hoa_don_id
+                WHERE hd.trang_thai = N'DaThanhToan'
+                  AND CAST(hd.thoi_gian_thanh_toan AS DATE) BETWEEN ? AND ?
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setDate(1, Date.valueOf(tuNgay));
+            ps.setDate(2, Date.valueOf(denNgay));
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("tong_so_mon");
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return 0;
+    }
 
     public List<DoanhThu> thongKeTheoNgay(LocalDate tuNgay, LocalDate denNgay) {
         List<DoanhThu> list = new ArrayList<>();
@@ -34,6 +221,7 @@ public class DoanhThuDAO {
                 while (rs.next()) {
                     DoanhThu dt = new DoanhThu();
                     dt.setNgay(rs.getDate("ngay").toLocalDate());
+                    dt.setNhan(dt.getNgay().toString());
                     dt.setSoHoaDon(rs.getInt("so_hoa_don"));
                     dt.setTongDoanhThu(rs.getDouble("tong_doanh_thu"));
                     list.add(dt);

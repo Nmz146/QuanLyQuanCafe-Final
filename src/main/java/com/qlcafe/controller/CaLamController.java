@@ -2,9 +2,11 @@ package com.qlcafe.controller;
 
 import com.qlcafe.dao.CaLamDAO;
 import com.qlcafe.dao.NhanVienDAO;
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.dao.PhanCaDAO;
 import com.qlcafe.model.CaLam;
 import com.qlcafe.model.NhanVien;
+import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.model.PhanCa;
 import com.qlcafe.util.Session;
 import com.qlcafe.view.employee.CaLamPanel;
@@ -23,6 +25,7 @@ public class CaLamController {
     private final CaLamDAO caLamDAO = new CaLamDAO();
     private final NhanVienDAO nhanVienDAO = new NhanVienDAO();
     private final PhanCaDAO phanCaDAO = new PhanCaDAO();
+    private final NhatKyHoatDongDAO nhatKyDAO = new NhatKyHoatDongDAO();
 
     private final List<NhanVien> danhSachNhanVien = new ArrayList<>();
     private final List<CaLam> danhSachCaLam = new ArrayList<>();
@@ -44,6 +47,16 @@ public class CaLamController {
         }
 
         loadBangPhanCa();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("phan_ca");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -122,6 +135,7 @@ public class CaLamController {
         boolean ok = phanCaDAO.insert(nhanVienId, caLamId, ngayLam, ghiChu);
 
         if (ok) {
+            ghiNhatKy("Phân ca", 0, "Phân ca nhân viên ID " + nhanVienId + " - ca ID " + caLamId + " ngày " + ngayLam);
             JOptionPane.showMessageDialog(view, "Phân ca thành công!");
             view.getTxtGhiChu().setText("");
             loadBangPhanCa();
@@ -152,6 +166,7 @@ public class CaLamController {
         int phanCaId = (int) view.getTableModel().getValueAt(row, 0);
 
         if (phanCaDAO.delete(phanCaId)) {
+            ghiNhatKy("Xóa phân ca", phanCaId, "Xóa phân ca ID " + phanCaId);
             loadBangPhanCa();
         } else {
             JOptionPane.showMessageDialog(view, "Xóa thất bại!");

@@ -1,7 +1,10 @@
 package com.qlcafe.controller;
 
+import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.dao.VaiTroDAO;
+import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.model.VaiTro;
+import com.qlcafe.util.Session;
 import com.qlcafe.view.account.VaiTroPanel;
 
 import javax.swing.*;
@@ -12,13 +15,25 @@ public class VaiTroController {
 
     private final VaiTroPanel view;
     private final VaiTroDAO dao;
+    private final NhatKyHoatDongDAO nhatKyDAO;
 
     public VaiTroController(VaiTroPanel view) {
         this.view = view;
         this.dao = new VaiTroDAO();
+        this.nhatKyDAO = new NhatKyHoatDongDAO();
 
         initEvents();
         loadData();
+    }
+
+    private void ghiNhatKy(String hanhDong, int doiTuongId, String noiDung) {
+        NhatKyHoatDong log = new NhatKyHoatDong();
+        log.setTaiKhoanId(Session.getTaiKhoanId());
+        log.setHanhDong(hanhDong);
+        log.setDoiTuong("vai_tro");
+        log.setDoiTuongId(doiTuongId);
+        log.setNoiDung(noiDung);
+        nhatKyDAO.insert(log);
     }
 
     private void initEvents() {
@@ -74,6 +89,7 @@ public class VaiTroController {
         boolean result = dao.insert(vt);
 
         if (result) {
+            ghiNhatKy("Thêm vai trò", 0, "Thêm vai trò " + tenVaiTro);
             JOptionPane.showMessageDialog(view, "Thêm vai trò thành công!");
             loadData();
             lamMoi();
@@ -115,6 +131,7 @@ public class VaiTroController {
         boolean result = dao.update(vt);
 
         if (result) {
+            ghiNhatKy("Cập nhật vai trò", vaiTroId, "Cập nhật vai trò " + tenVaiTro);
             JOptionPane.showMessageDialog(view, "Cập nhật vai trò thành công!");
             loadData();
             lamMoi();
@@ -147,6 +164,7 @@ public class VaiTroController {
         boolean result = dao.delete(vaiTroId);
 
         if (result) {
+            ghiNhatKy("Xóa vai trò", vaiTroId, "Xóa vai trò ID " + vaiTroId);
             JOptionPane.showMessageDialog(view, "Xóa vai trò thành công!");
             loadData();
             lamMoi();
