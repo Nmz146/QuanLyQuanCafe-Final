@@ -1,6 +1,7 @@
 package com.qlcafe.controller;
 
 import com.qlcafe.dao.NhatKyHoatDongDAO;
+import com.qlcafe.dao.QuyenDAO;
 import com.qlcafe.dao.TaiKhoanDAO;
 import com.qlcafe.model.NhatKyHoatDong;
 import com.qlcafe.model.TaiKhoan;
@@ -8,17 +9,20 @@ import com.qlcafe.view.LoginFrame;
 import com.qlcafe.view.MainFrame;
 
 import javax.swing.*;
+import java.util.Set;
 
 public class DangNhapController {
 
     private final LoginFrame loginFrame;
     private final TaiKhoanDAO taiKhoanDAO;
     private final NhatKyHoatDongDAO nhatKyDAO;
+    private final QuyenDAO quyenDAO;
 
     public DangNhapController(LoginFrame loginFrame) {
         this.loginFrame = loginFrame;
         this.taiKhoanDAO = new TaiKhoanDAO();
         this.nhatKyDAO = new NhatKyHoatDongDAO();
+        this.quyenDAO = new QuyenDAO();
 
         initEvents();
     }
@@ -44,6 +48,9 @@ public class DangNhapController {
 
         if (taiKhoan != null) {
             com.qlcafe.util.Session.dangNhap(taiKhoan);
+
+            Set<String> maQuyen = quyenDAO.getMaQuyenByVaiTroId(taiKhoan.getVaiTroId());
+            com.qlcafe.util.Session.napQuyen(maQuyen);
 
             NhatKyHoatDong log = new NhatKyHoatDong();
             log.setTaiKhoanId(taiKhoan.getTaiKhoanId());
