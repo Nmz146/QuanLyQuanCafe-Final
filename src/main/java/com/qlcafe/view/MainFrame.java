@@ -125,91 +125,134 @@ public class MainFrame extends JFrame {
         add(menuScrollPane, BorderLayout.WEST);
         add(contentWrap, BorderLayout.CENTER);
 
-        // --- Sơ đồ bàn: mọi tài khoản đều thấy, đây là màn hình chủ đạo (đã tích hợp
-        // sẵn bán hàng/order và thanh toán theo từng bàn nên không cần trang riêng) ---
-        themNutMenu("Sơ đồ bàn", "table", e -> moSoDoBan());
+        // --- Mỗi mục sidebar chỉ hiện khi tài khoản có quyền tương ứng (Session.hasPermission),
+        // KHÔNG còn dựa cứng vào laAdmin - vai trò tùy chỉnh (vd. "Kiểm kho") chỉ thấy đúng
+        // những mục được cấp quyền. Admin luôn có mọi quyền (xem Session.hasPermission). ---
+        if (co("BAN_XEM", "POS_XEM")) {
+            themNutMenu("Sơ đồ bàn", "table", e -> moSoDoBan());
+        }
 
-        themNutMenu("Lịch sử hóa đơn", "receipt", e -> {
-            LichSuHoaDonPanel panel = new LichSuHoaDonPanel();
-            new LichSuHoaDonController(panel);
-            showPanel(panel);
-        });
-        themNutMenu("Menu đồ uống", "coffee", e -> {
-            DoUongPanel panel = new DoUongPanel();
-            new DoUongController(panel);
-            panel.setCheDoChiXem(!laAdmin);
-            showPanel(panel);
-        });
+        if (co("HOA_DON_LICH_SU_XEM")) {
+            themNutMenu("Lịch sử hóa đơn", "receipt", e -> {
+                LichSuHoaDonPanel panel = new LichSuHoaDonPanel();
+                new LichSuHoaDonController(panel);
+                showPanel(panel);
+            });
+        }
+        if (co("DO_UONG_XEM")) {
+            themNutMenu("Menu đồ uống", "coffee", e -> {
+                DoUongPanel panel = new DoUongPanel();
+                new DoUongController(panel);
+                panel.setCheDoChiXem(!co("DO_UONG_THEM", "DO_UONG_SUA", "DO_UONG_XOA"));
+                showPanel(panel);
+            });
+        }
         themNutMenu("Ca làm việc", "schedule", e -> {
             CaLamPanel panel = new CaLamPanel();
             new CaLamController(panel);
             showPanel(panel);
         });
 
-        if (laAdmin) {
+        boolean coMucQuanTri = co(
+                "LOAI_DO_UONG_QUAN_LY", "BAN_THEM", "BAN_SUA", "BAN_XOA",
+                "NHAN_VIEN_XEM", "HOA_DON_XEM", "THONG_KE_XEM", "NHAT_KY_XEM",
+                "KHACH_HANG_XEM", "CA_LAM_QUAN_LY", "TAI_KHOAN_QUAN_LY", "VAI_TRO_QUAN_LY"
+        );
+        if (coMucQuanTri) {
             themTieuDeNhom("QUẢN TRỊ");
+        }
+        if (co("LOAI_DO_UONG_QUAN_LY")) {
             themNutMenu("Loại đồ uống", "category", e -> {
                 LoaiDoUongPanel panel = new LoaiDoUongPanel();
                 new LoaiDoUongController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("BAN_THEM", "BAN_SUA", "BAN_XOA")) {
             themNutMenu("Quản lý bàn", "restaurant_table", e -> {
                 BanCafePanel panel = new BanCafePanel();
                 new BanCafeController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("NHAN_VIEN_XEM")) {
             themNutMenu("Nhân viên", "employee", e -> {
                 NhanVienPanel panel = new NhanVienPanel();
                 new NhanVienController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("HOA_DON_XEM")) {
             themNutMenu("Hóa đơn", "invoice", e -> {
                 HoaDonPanel panel = new HoaDonPanel();
                 new HoaDonController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("THONG_KE_XEM")) {
             themNutMenu("Thống kê doanh thu", "analytics", e -> {
                 DoanhThuPanel panel = new DoanhThuPanel();
                 new DoanhThuController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("NHAT_KY_XEM")) {
             themNutMenu("Nhật ký hoạt động", "activity_history", e -> {
                 NhatKyHoatDongPanel panel = new NhatKyHoatDongPanel();
                 new NhatKyHoatDongController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("KHACH_HANG_XEM")) {
             themNutMenu("Khách hàng", "customer", e -> {
                 KhachHangPanel panel = new KhachHangPanel();
                 new KhachHangController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("CA_LAM_QUAN_LY")) {
             themNutMenu("Danh mục ca làm", "calendar", e -> {
                 CaLamDanhMucPanel panel = new CaLamDanhMucPanel();
                 new CaLamDanhMucController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("TAI_KHOAN_QUAN_LY")) {
             themNutMenu("Tài khoản", "account", e -> {
                 TaiKhoanPanel panel = new TaiKhoanPanel();
                 new TaiKhoanController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("VAI_TRO_QUAN_LY")) {
             themNutMenu("Vai trò / Phân quyền", "shield", e -> {
                 VaiTroPanel panel = new VaiTroPanel();
                 new VaiTroController(panel);
                 showPanel(panel);
             });
+        }
 
+        boolean coMucKho = co(
+                "KHO_NGUYEN_LIEU_XEM", "KHO_NHA_CUNG_CAP_XEM", "KHO_PHIEU_NHAP_XEM"
+        );
+        if (coMucKho) {
             themTieuDeNhom("KHO & NHÀ CUNG CẤP");
+        }
+        if (co("KHO_NGUYEN_LIEU_XEM")) {
             themNutMenu("Nguyên liệu", "ingredients", e -> {
                 NguyenLieuPanel panel = new NguyenLieuPanel();
                 new NguyenLieuController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("KHO_NHA_CUNG_CAP_XEM")) {
             themNutMenu("Nhà cung cấp", "supplier", e -> {
                 NhaCungCapPanel panel = new NhaCungCapPanel();
                 new NhaCungCapController(panel);
                 showPanel(panel);
             });
+        }
+        if (co("KHO_PHIEU_NHAP_XEM")) {
             themNutMenu("Phiếu nhập hàng", "warehouse", e -> {
                 PhieuNhapPanel panel = new PhieuNhapPanel();
                 new PhieuNhapController(panel);
@@ -237,7 +280,43 @@ public class MainFrame extends JFrame {
         btnDangXuat.addActionListener(e -> dangXuat());
         menuPanel.add(btnDangXuat);
 
-        moSoDoBan();
+        moManHinhBanDau();
+    }
+
+    /**
+     * Mở màn hình đầu tiên sau khi đăng nhập. Trước đây luôn ép mở Sơ đồ bàn, nhưng từ
+     * khi có phân quyền chi tiết, một vai trò tùy chỉnh (vd. "Kiểm kho") có thể không có
+     * quyền BAN_XEM/POS_XEM nên mục "Sơ đồ bàn" không hiện trong sidebar - mở đại mục đó
+     * sẽ vừa sai vừa gây lẫn lộn. Thay vào đó: bấm hộ nút sidebar đầu tiên mà tài khoản
+     * thực sự thấy được; nếu tài khoản không có quyền nào cả (trường hợp hiếm) thì hiện
+     * một màn hình thông báo thay vì màn trắng.
+     */
+    private void moManHinhBanDau() {
+        if (!nutMenu.isEmpty()) {
+            nutMenu.get(0).doClick();
+        } else {
+            JPanel thongBao = new JPanel(new BorderLayout());
+            Theme.apDungNenToiChoPanel(thongBao);
+            JLabel lbl = new JLabel(
+                    "Tài khoản của bạn chưa được cấp quyền truy cập chức năng nào. "
+                            + "Vui lòng liên hệ quản trị viên.",
+                    SwingConstants.CENTER
+            );
+            lbl.setFont(Theme.FONT_MENU);
+            lbl.setForeground(Theme.CHU_PHU);
+            thongBao.add(lbl, BorderLayout.CENTER);
+            showPanel(thongBao);
+        }
+    }
+
+    /** true nếu tài khoản đang đăng nhập có ÍT NHẤT MỘT trong các mã quyền truyền vào. */
+    private boolean co(String... maQuyenList) {
+        for (String maQuyen : maQuyenList) {
+            if (Session.hasPermission(maQuyen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private JPanel taoKhuVucChaoMung() {
@@ -392,9 +471,6 @@ public class MainFrame extends JFrame {
     }
 
     private void moSoDoBan() {
-        if (!nutMenu.isEmpty()) {
-            chonNutMenu(nutMenu.get(0));
-        }
         SoDoBanPanel panel = new SoDoBanPanel();
         SoDoBanController controller = new SoDoBanController(panel);
         showPanel(controller.taoPanelTongThe());
