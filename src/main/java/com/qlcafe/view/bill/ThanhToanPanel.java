@@ -1,5 +1,6 @@
 package com.qlcafe.view.bill;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -61,6 +62,8 @@ public class ThanhToanPanel extends JPanel {
         btnThanhToan = new JButton("Thanh toán");
         Theme.styleNutNhat(btnDong);
         Theme.styleNutChinh(btnThanhToan);
+
+        btnThanhToan.setIcon(IconHelper.icon("payment"));
 
         nutPanel.add(btnDong);
         nutPanel.add(btnThanhToan);

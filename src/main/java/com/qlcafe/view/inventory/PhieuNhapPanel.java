@@ -1,5 +1,6 @@
 package com.qlcafe.view.inventory;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -91,6 +92,8 @@ public class PhieuNhapPanel extends JPanel {
         btnXoaDong = new JButton("Xóa dòng đã chọn");
         Theme.styleNutChinh(btnThemDong);
         Theme.styleNutNguyHiem(btnXoaDong);
+        btnThemDong.setIcon(IconHelper.icon("add"));
+        btnXoaDong.setIcon(IconHelper.icon("delete"));
         buttonHang.add(btnThemDong);
         buttonHang.add(btnXoaDong);
 
@@ -124,6 +127,8 @@ public class PhieuNhapPanel extends JPanel {
         btnLamMoi = new JButton("Làm mới");
         Theme.styleNutChinh(btnLuuPhieu);
         Theme.styleNutNhat(btnLamMoi);
+        btnLuuPhieu.setIcon(IconHelper.icon("add"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
         tongVaLuu.add(lblTongTien);
         tongVaLuu.add(btnLuuPhieu);
         tongVaLuu.add(btnLamMoi);
@@ -148,6 +153,8 @@ public class PhieuNhapPanel extends JPanel {
         Theme.styleNutNhat(btnTim);
         Theme.styleNutPhu(btnXemChiTiet);
         Theme.styleNutNguyHiem(btnXoaPhieu);
+        btnTim.setIcon(IconHelper.icon("search"));
+        btnXoaPhieu.setIcon(IconHelper.icon("delete"));
         timKiemPanel.add(txtTimKiem);
         timKiemPanel.add(btnTim);
         timKiemPanel.add(btnXemChiTiet);

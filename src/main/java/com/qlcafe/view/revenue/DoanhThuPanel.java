@@ -1,5 +1,6 @@
 package com.qlcafe.view.revenue;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -68,6 +69,8 @@ public class DoanhThuPanel extends JPanel {
         btnLamMoi = new JButton("Làm mới");
         Theme.styleNutChinh(btnThongKe);
         Theme.styleNutNhat(btnLamMoi);
+        btnThongKe.setIcon(IconHelper.icon("analytics"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
 
         filterPanel.add(Theme.taoNhan("Thống kê:"));
         filterPanel.add(cboKieuThongKe);

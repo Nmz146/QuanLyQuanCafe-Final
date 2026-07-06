@@ -1,5 +1,6 @@
 package com.qlcafe.view.bill;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -79,6 +80,7 @@ public class LichSuHoaDonPanel extends JPanel {
 
         btnLoc = new JButton("Lọc");
         Theme.styleNutChinh(btnLoc);
+        btnLoc.setIcon(IconHelper.icon("search"));
 
         locPanel.add(Theme.taoNhan("Nhân viên:"));
         locPanel.add(cboNhanVien);
@@ -105,6 +107,8 @@ public class LichSuHoaDonPanel extends JPanel {
         Theme.styleNutChinh(btnTim);
         Theme.styleNutNhat(btnLamMoi);
         Theme.styleNutPhu(btnXemChiTiet);
+        btnTim.setIcon(IconHelper.icon("search"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
 
         searchPanel.add(Theme.taoNhan("Tìm mã hóa đơn:"));
         searchPanel.add(txtTimKiem);

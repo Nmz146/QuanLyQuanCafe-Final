@@ -1,5 +1,6 @@
 package com.qlcafe.view.pos;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -73,6 +74,7 @@ public class POSPanel extends JPanel {
         Theme.styleONhap(txtSoLuong);
         btnThemMon = new JButton("Thêm vào hóa đơn");
         Theme.styleNutChinh(btnThemMon);
+        btnThemMon.setIcon(IconHelper.icon("add"));
 
         formPanel.add(Theme.taoNhan("Chọn bàn:"));
         formPanel.add(cboBan);
@@ -103,6 +105,10 @@ public class POSPanel extends JPanel {
         Theme.styleNutNguyHiem(btnXoaMon);
         Theme.styleNutNhat(btnLamMoi);
         Theme.styleNutChinh(btnThanhToan);
+
+        btnXoaMon.setIcon(IconHelper.icon("delete"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
+        btnThanhToan.setIcon(IconHelper.icon("payment"));
 
         actionPanel.add(lblTongTien);
         actionPanel.add(btnXoaMon);

@@ -1,5 +1,6 @@
 package com.qlcafe.view.employee;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -96,6 +97,10 @@ public class CaLamPanel extends JPanel {
         Theme.styleNutChinh(btnPhanCa);
         Theme.styleNutNguyHiem(btnXoa);
         Theme.styleNutNhat(btnLamMoi);
+
+        btnPhanCa.setIcon(IconHelper.icon("add"));
+        btnXoa.setIcon(IconHelper.icon("delete"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
         buttonPanel.add(btnPhanCa);
         buttonPanel.add(btnXoa);
         buttonPanel.add(btnLamMoi);

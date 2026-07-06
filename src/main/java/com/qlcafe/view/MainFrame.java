@@ -35,6 +35,7 @@ import com.qlcafe.controller.PhieuNhapController;
 import com.qlcafe.controller.NhaCungCapController;
 import com.qlcafe.controller.TaiKhoanController;
 import com.qlcafe.controller.VaiTroController;
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Session;
 import com.qlcafe.util.Theme;
 
@@ -126,20 +127,20 @@ public class MainFrame extends JFrame {
 
         // --- Sơ đồ bàn: mọi tài khoản đều thấy, đây là màn hình chủ đạo (đã tích hợp
         // sẵn bán hàng/order và thanh toán theo từng bàn nên không cần trang riêng) ---
-        themNutMenu("Sơ đồ bàn", e -> moSoDoBan());
+        themNutMenu("Sơ đồ bàn", "table", e -> moSoDoBan());
 
-        themNutMenu("Lịch sử hóa đơn", e -> {
+        themNutMenu("Lịch sử hóa đơn", "receipt", e -> {
             LichSuHoaDonPanel panel = new LichSuHoaDonPanel();
             new LichSuHoaDonController(panel);
             showPanel(panel);
         });
-        themNutMenu("Menu đồ uống", e -> {
+        themNutMenu("Menu đồ uống", "coffee", e -> {
             DoUongPanel panel = new DoUongPanel();
             new DoUongController(panel);
             panel.setCheDoChiXem(!laAdmin);
             showPanel(panel);
         });
-        themNutMenu("Ca làm việc", e -> {
+        themNutMenu("Ca làm việc", "schedule", e -> {
             CaLamPanel panel = new CaLamPanel();
             new CaLamController(panel);
             showPanel(panel);
@@ -147,69 +148,69 @@ public class MainFrame extends JFrame {
 
         if (laAdmin) {
             themTieuDeNhom("QUẢN TRỊ");
-            themNutMenu("Loại đồ uống", e -> {
+            themNutMenu("Loại đồ uống", "category", e -> {
                 LoaiDoUongPanel panel = new LoaiDoUongPanel();
                 new LoaiDoUongController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Quản lý bàn", e -> {
+            themNutMenu("Quản lý bàn", "restaurant_table", e -> {
                 BanCafePanel panel = new BanCafePanel();
                 new BanCafeController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Nhân viên", e -> {
+            themNutMenu("Nhân viên", "employee", e -> {
                 NhanVienPanel panel = new NhanVienPanel();
                 new NhanVienController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Hóa đơn", e -> {
+            themNutMenu("Hóa đơn", "invoice", e -> {
                 HoaDonPanel panel = new HoaDonPanel();
                 new HoaDonController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Thống kê doanh thu", e -> {
+            themNutMenu("Thống kê doanh thu", "analytics", e -> {
                 DoanhThuPanel panel = new DoanhThuPanel();
                 new DoanhThuController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Nhật ký hoạt động", e -> {
+            themNutMenu("Nhật ký hoạt động", "activity_history", e -> {
                 NhatKyHoatDongPanel panel = new NhatKyHoatDongPanel();
                 new NhatKyHoatDongController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Khách hàng", e -> {
+            themNutMenu("Khách hàng", "customer", e -> {
                 KhachHangPanel panel = new KhachHangPanel();
                 new KhachHangController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Danh mục ca làm", e -> {
+            themNutMenu("Danh mục ca làm", "calendar", e -> {
                 CaLamDanhMucPanel panel = new CaLamDanhMucPanel();
                 new CaLamDanhMucController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Tài khoản", e -> {
+            themNutMenu("Tài khoản", "account", e -> {
                 TaiKhoanPanel panel = new TaiKhoanPanel();
                 new TaiKhoanController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Vai trò / Phân quyền", e -> {
+            themNutMenu("Vai trò / Phân quyền", "shield", e -> {
                 VaiTroPanel panel = new VaiTroPanel();
                 new VaiTroController(panel);
                 showPanel(panel);
             });
 
             themTieuDeNhom("KHO & NHÀ CUNG CẤP");
-            themNutMenu("Nguyên liệu", e -> {
+            themNutMenu("Nguyên liệu", "ingredients", e -> {
                 NguyenLieuPanel panel = new NguyenLieuPanel();
                 new NguyenLieuController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Nhà cung cấp", e -> {
+            themNutMenu("Nhà cung cấp", "supplier", e -> {
                 NhaCungCapPanel panel = new NhaCungCapPanel();
                 new NhaCungCapController(panel);
                 showPanel(panel);
             });
-            themNutMenu("Phiếu nhập hàng", e -> {
+            themNutMenu("Phiếu nhập hàng", "warehouse", e -> {
                 PhieuNhapPanel panel = new PhieuNhapPanel();
                 new PhieuNhapController(panel);
                 showPanel(panel);
@@ -228,6 +229,9 @@ public class MainFrame extends JFrame {
         JButton btnDangXuat = new JButton("Đăng xuất");
         Theme.styleNutMenu(btnDangXuat);
         Theme.danhDauNutNguyHiemSidebar(btnDangXuat);
+        btnDangXuat.setIcon(IconHelper.icon("logout"));
+        btnDangXuat.setIconTextGap(12);
+        btnDangXuat.setHorizontalAlignment(SwingConstants.LEFT);
         btnDangXuat.setAlignmentX(Component.LEFT_ALIGNMENT);
         btnDangXuat.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         btnDangXuat.addActionListener(e -> dangXuat());
@@ -321,8 +325,25 @@ public class MainFrame extends JFrame {
     }
 
     private void themNutMenu(String label, java.awt.event.ActionListener action) {
+        themNutMenu(label, null, action);
+    }
+
+    /**
+     * Tạo nút menu sidebar, có thể kèm icon bên trái text (tenIcon = tên file icon
+     * không đuôi trong resources/icons/, xem IconHelper). Truyền null cho tenIcon để
+     * tạo nút không icon (giữ tương thích với các lời gọi themNutMenu 2 tham số cũ).
+     * Giữ nguyên toàn bộ style Theme.styleNutMenu hiện có, chỉ bổ sung icon + canh trái.
+     */
+    private void themNutMenu(String label, String tenIcon, java.awt.event.ActionListener action) {
         JButton btn = new JButton(label);
         Theme.styleNutMenu(btn);
+
+        if (tenIcon != null) {
+            btn.setIcon(IconHelper.icon(tenIcon));
+            btn.setIconTextGap(12);
+        }
+
+        btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setAlignmentX(Component.LEFT_ALIGNMENT);
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         btn.addActionListener(e -> {

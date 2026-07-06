@@ -1,5 +1,6 @@
 package com.qlcafe.view.account;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -65,6 +66,12 @@ public class VaiTroPanel extends JPanel {
         Theme.styleNutNguyHiem(btnXoa);
         Theme.styleNutNhat(btnLamMoi);
         Theme.styleNutNhat(btnTim);
+
+        btnThem.setIcon(IconHelper.icon("add"));
+        btnSua.setIcon(IconHelper.icon("edit"));
+        btnXoa.setIcon(IconHelper.icon("delete"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
+        btnTim.setIcon(IconHelper.icon("search"));
 
         buttonPanel.add(btnThem);
         buttonPanel.add(btnSua);

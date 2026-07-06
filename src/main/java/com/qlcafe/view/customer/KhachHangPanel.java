@@ -1,5 +1,6 @@
 package com.qlcafe.view.customer;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -78,6 +79,11 @@ public class KhachHangPanel extends JPanel {
         Theme.styleNutNguyHiem(btnXoa);
         Theme.styleNutNhat(btnLamMoi);
 
+        btnThem.setIcon(IconHelper.icon("add"));
+        btnSua.setIcon(IconHelper.icon("edit"));
+        btnXoa.setIcon(IconHelper.icon("delete"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
+
         buttonPanel.add(btnThem);
         buttonPanel.add(btnSua);
         buttonPanel.add(btnXoa);
@@ -89,6 +95,7 @@ public class KhachHangPanel extends JPanel {
         Theme.styleONhap(txtTimKiem);
         btnTimKiem = new JButton("Tìm kiếm");
         Theme.styleNutPhu(btnTimKiem);
+        btnTimKiem.setIcon(IconHelper.icon("search"));
 
         searchPanel.add(Theme.taoNhan("Tìm kiếm:"));
         searchPanel.add(txtTimKiem);

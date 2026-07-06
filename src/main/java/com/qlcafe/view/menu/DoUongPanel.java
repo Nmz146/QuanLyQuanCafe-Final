@@ -1,5 +1,6 @@
 package com.qlcafe.view.menu;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -70,6 +71,11 @@ public class DoUongPanel extends JPanel {
         Theme.styleNutNguyHiem(btnXoa);
         Theme.styleNutNhat(btnLamMoi);
 
+        btnThem.setIcon(IconHelper.icon("add"));
+        btnSua.setIcon(IconHelper.icon("edit"));
+        btnXoa.setIcon(IconHelper.icon("delete"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
+
         buttonPanel.add(btnThem);
         buttonPanel.add(btnSua);
         buttonPanel.add(btnXoa);
@@ -83,6 +89,8 @@ public class DoUongPanel extends JPanel {
         btnReset = new JButton("Reset");
         Theme.styleNutPhu(btnTim);
         Theme.styleNutNhat(btnReset);
+        btnTim.setIcon(IconHelper.icon("search"));
+        btnReset.setIcon(IconHelper.icon("refresh"));
 
         searchPanel.add(Theme.taoNhan("Tìm tên món:"));
         searchPanel.add(txtTimKiem);

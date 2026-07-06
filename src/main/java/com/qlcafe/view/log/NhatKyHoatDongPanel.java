@@ -1,5 +1,6 @@
 package com.qlcafe.view.log;
 
+import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -36,6 +37,8 @@ public class NhatKyHoatDongPanel extends JPanel {
         btnLamMoi = new JButton("Làm mới");
         Theme.styleNutChinh(btnTim);
         Theme.styleNutNhat(btnLamMoi);
+        btnTim.setIcon(IconHelper.icon("search"));
+        btnLamMoi.setIcon(IconHelper.icon("refresh"));
 
         searchPanel.add(Theme.taoNhan("Tìm theo hành động / nội dung:"));
         searchPanel.add(txtTimKiem);
