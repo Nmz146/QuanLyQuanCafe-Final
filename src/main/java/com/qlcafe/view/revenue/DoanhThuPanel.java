@@ -1,30 +1,34 @@
 package com.qlcafe.view.revenue;
 
-import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.util.Calendar;
 import java.util.Date;
 
 public class DoanhThuPanel extends JPanel {
 
-    private JComboBox<String> cboKieuThongKe;
     private JSpinner spnTuNgay, spnDenNgay;
+    private JButton btnHomNay, btnBay7Ngay, btnThangNay, btnNamNay;
     private JButton btnThongKe, btnLamMoi;
-    private JLabel lblTongDoanhThu, lblSoHoaDon, lblSoMonBan;
-    private JTable table;
-    private DefaultTableModel tableModel;
-    private BieuDoCotPanel bieuDoCot;
 
-    private JTable tableTopDoUong;
-    private DefaultTableModel tableTopDoUongModel;
-    private JTable tableTheoLoai;
-    private DefaultTableModel tableTheoLoaiModel;
-    private BieuDoTronPanel bieuDoTron;
+    private JLabel lblTongDoanhThu, lblTongSoHoaDon, lblTongSoMonBan, lblDoanhThuTrungBinh;
+
+    private BieuDoCotPanel bieuDoCotTongQuan;
+    private BieuDoTronPanel bieuDoTronTongQuan;
+
+    private JTable tableDoUong;
+    private DefaultTableModel tableDoUongModel;
+
+    private JTable tableLoai;
+    private DefaultTableModel tableLoaiModel;
+
+    private JTable tableNgay;
+    private DefaultTableModel tableNgayModel;
 
     public DoanhThuPanel() {
         initUI();
@@ -35,29 +39,41 @@ public class DoanhThuPanel extends JPanel {
         setBorder(new EmptyBorder(20, 24, 20, 24));
         Theme.apDungNenToiChoPanel(this);
 
-        add(Theme.taoTieuDeTrang("THỐNG KÊ DOANH THU"), BorderLayout.NORTH);
+        JPanel top = new JPanel(new BorderLayout(0, 12));
+        Theme.trongSuot(top);
+        top.add(Theme.taoTieuDeTrang("THỐNG KÊ DOANH THU"), BorderLayout.NORTH);
+
+        JPanel giuaTop = new JPanel(new BorderLayout(0, 12));
+        Theme.trongSuot(giuaTop);
+        giuaTop.add(taoBoLoc(), BorderLayout.NORTH);
+        giuaTop.add(taoTheTongQuan(), BorderLayout.CENTER);
+        top.add(giuaTop, BorderLayout.CENTER);
+
+        add(top, BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Doanh thu theo thời gian", taoTabTheoThoiGian());
-        tabs.addTab("Top sản phẩm & loại đồ uống", taoTabTopSanPham());
+        tabs.addTab("Tổng quan", taoTabTongQuan());
+        tabs.addTab("Theo đồ uống", taoTabDoUong());
+        tabs.addTab("Theo loại đồ uống", taoTabLoaiDoUong());
+        tabs.addTab("Theo ngày", taoTabTheoNgay());
 
         add(tabs, BorderLayout.CENTER);
     }
 
-    private JPanel taoTabTheoThoiGian() {
-        JPanel tab = new JPanel(new BorderLayout(10, 10));
-        Theme.trongSuot(tab);
+    private JPanel taoBoLoc() {
+        JPanel locPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        Theme.trongSuot(locPanel);
 
-        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        Theme.trongSuot(filterPanel);
+        btnHomNay = new JButton("Hôm nay");
+        btnBay7Ngay = new JButton("7 ngày gần nhất");
+        btnThangNay = new JButton("Tháng này");
+        btnNamNay = new JButton("Năm này");
+        Theme.styleNutPhu(btnHomNay);
+        Theme.styleNutPhu(btnBay7Ngay);
+        Theme.styleNutPhu(btnThangNay);
+        Theme.styleNutPhu(btnNamNay);
 
-        cboKieuThongKe = new JComboBox<>(new String[]{"Theo ngày", "Theo tháng", "Theo năm"});
-        Theme.styleComboBox(cboKieuThongKe);
-
-        Calendar motThangTruoc = Calendar.getInstance();
-        motThangTruoc.add(Calendar.MONTH, -1);
-
-        spnTuNgay = new JSpinner(new SpinnerDateModel(motThangTruoc.getTime(), null, null, Calendar.DAY_OF_MONTH));
+        spnTuNgay = new JSpinner(new SpinnerDateModel(new Date(), null, null, Calendar.DAY_OF_MONTH));
         spnTuNgay.setEditor(new JSpinner.DateEditor(spnTuNgay, "yyyy-MM-dd"));
         Theme.styleSpinner(spnTuNgay);
 
@@ -69,96 +85,147 @@ public class DoanhThuPanel extends JPanel {
         btnLamMoi = new JButton("Làm mới");
         Theme.styleNutChinh(btnThongKe);
         Theme.styleNutNhat(btnLamMoi);
-        btnThongKe.setIcon(IconHelper.icon("analytics"));
-        btnLamMoi.setIcon(IconHelper.icon("refresh"));
 
-        filterPanel.add(Theme.taoNhan("Thống kê:"));
-        filterPanel.add(cboKieuThongKe);
-        filterPanel.add(Theme.taoNhan("Từ ngày:"));
-        filterPanel.add(spnTuNgay);
-        filterPanel.add(Theme.taoNhan("Đến ngày:"));
-        filterPanel.add(spnDenNgay);
-        filterPanel.add(btnThongKe);
-        filterPanel.add(btnLamMoi);
+        locPanel.add(btnHomNay);
+        locPanel.add(btnBay7Ngay);
+        locPanel.add(btnThangNay);
+        locPanel.add(btnNamNay);
+        locPanel.add(Theme.taoNhan("Từ ngày:"));
+        locPanel.add(spnTuNgay);
+        locPanel.add(Theme.taoNhan("Đến ngày:"));
+        locPanel.add(spnDenNgay);
+        locPanel.add(btnThongKe);
+        locPanel.add(btnLamMoi);
 
-        tab.add(filterPanel, BorderLayout.NORTH);
-
-        String[] columns = {"Mốc thời gian", "Số hóa đơn", "Tổng doanh thu"};
-        tableModel = new DefaultTableModel(columns, 0);
-        table = new JTable(tableModel);
-        Theme.styleBang(table);
-
-        JScrollPane scrollPane = new JScrollPane(table);
-        Theme.styleScrollPane(scrollPane);
-
-        bieuDoCot = new BieuDoCotPanel();
-        bieuDoCot.setBorder(BorderFactory.createTitledBorder("Biểu đồ cột doanh thu"));
-
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollPane, bieuDoCot);
-        split.setResizeWeight(0.55);
-        split.setOpaque(false);
-
-        tab.add(split, BorderLayout.CENTER);
-
-        JPanel summaryPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 16, 8));
-        Theme.trongSuot(summaryPanel);
-
-        lblSoHoaDon = Theme.taoNhanDam("Tổng số hóa đơn: 0");
-        lblSoMonBan = Theme.taoNhanDam("Tổng số món bán: 0");
-        lblTongDoanhThu = Theme.taoNhanDam("Tổng doanh thu: 0 VNĐ");
-
-        summaryPanel.add(Theme.taoTheSoLieu(lblSoHoaDon));
-        summaryPanel.add(Theme.taoTheSoLieu(lblSoMonBan));
-        summaryPanel.add(Theme.taoTheSoLieu(lblTongDoanhThu));
-
-        tab.add(summaryPanel, BorderLayout.SOUTH);
-
-        return tab;
+        return locPanel;
     }
 
-    private JPanel taoTabTopSanPham() {
+    private JPanel taoTheTongQuan() {
+        JPanel the = new JPanel(new GridLayout(1, 4, 12, 0));
+        Theme.trongSuot(the);
+
+        lblTongDoanhThu = Theme.taoNhanDam("Tổng doanh thu: 0 VNĐ");
+        lblTongSoHoaDon = Theme.taoNhanDam("Tổng hóa đơn: 0");
+        lblTongSoMonBan = Theme.taoNhanDam("Tổng số món bán: 0");
+        lblDoanhThuTrungBinh = Theme.taoNhanDam("TB / hóa đơn: 0 VNĐ");
+
+        the.add(Theme.taoTheSoLieu(lblTongDoanhThu));
+        the.add(Theme.taoTheSoLieu(lblTongSoHoaDon));
+        the.add(Theme.taoTheSoLieu(lblTongSoMonBan));
+        the.add(Theme.taoTheSoLieu(lblDoanhThuTrungBinh));
+
+        return the;
+    }
+
+    private JPanel taoTabTongQuan() {
         JPanel tab = new JPanel(new GridLayout(1, 2, 12, 0));
         Theme.trongSuot(tab);
 
-        JPanel trai = new JPanel(new BorderLayout(0, 8));
-        Theme.trongSuot(trai);
-        trai.add(Theme.taoNhanDam("TOP 10 ĐỒ UỐNG BÁN CHẠY"), BorderLayout.NORTH);
+        bieuDoCotTongQuan = new BieuDoCotPanel();
+        bieuDoCotTongQuan.setBorder(BorderFactory.createTitledBorder("Doanh thu theo ngày"));
 
-        String[] colsTop = {"Tên món", "Số lượng bán", "Doanh thu"};
-        tableTopDoUongModel = new DefaultTableModel(colsTop, 0);
-        tableTopDoUong = new JTable(tableTopDoUongModel);
-        Theme.styleBang(tableTopDoUong);
-        JScrollPane spTop = new JScrollPane(tableTopDoUong);
-        Theme.styleScrollPane(spTop);
-        trai.add(spTop, BorderLayout.CENTER);
+        bieuDoTronTongQuan = new BieuDoTronPanel();
+        bieuDoTronTongQuan.setBorder(BorderFactory.createTitledBorder("Tỷ trọng doanh thu theo loại"));
 
-        JPanel phai = new JPanel(new BorderLayout(0, 8));
-        Theme.trongSuot(phai);
-        phai.add(Theme.taoNhanDam("DOANH THU THEO LOẠI ĐỒ UỐNG"), BorderLayout.NORTH);
-
-        String[] colsLoai = {"Loại đồ uống", "Số lượng bán", "Doanh thu"};
-        tableTheoLoaiModel = new DefaultTableModel(colsLoai, 0);
-        tableTheoLoai = new JTable(tableTheoLoaiModel);
-        Theme.styleBang(tableTheoLoai);
-        JScrollPane spLoai = new JScrollPane(tableTheoLoai);
-        Theme.styleScrollPane(spLoai);
-
-        bieuDoTron = new BieuDoTronPanel();
-        bieuDoTron.setBorder(BorderFactory.createTitledBorder("Biểu đồ tròn theo loại"));
-
-        JSplitPane splitPhai = new JSplitPane(JSplitPane.VERTICAL_SPLIT, spLoai, bieuDoTron);
-        splitPhai.setResizeWeight(0.5);
-        splitPhai.setOpaque(false);
-        phai.add(splitPhai, BorderLayout.CENTER);
-
-        tab.add(trai);
-        tab.add(phai);
+        tab.add(bieuDoCotTongQuan);
+        tab.add(bieuDoTronTongQuan);
 
         return tab;
     }
 
-    public JComboBox<String> getCboKieuThongKe() {
-        return cboKieuThongKe;
+    private JPanel taoTabDoUong() {
+        JPanel tab = new JPanel(new BorderLayout());
+        Theme.trongSuot(tab);
+
+        String[] cols = {"Mã món", "Tên món", "Loại", "Số lượng bán", "Doanh thu", "Tỷ trọng %"};
+        tableDoUongModel = new DefaultTableModel(cols, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 5 ? Double.class : Object.class;
+            }
+        };
+        tableDoUong = new JTable(tableDoUongModel);
+        Theme.styleBang(tableDoUong);
+        tableDoUong.getColumnModel().getColumn(5).setCellRenderer(new PhanTramRenderer());
+
+        JScrollPane sp = new JScrollPane(tableDoUong);
+        Theme.styleScrollPane(sp);
+        tab.add(sp, BorderLayout.CENTER);
+
+        return tab;
+    }
+
+    private JPanel taoTabLoaiDoUong() {
+        JPanel tab = new JPanel(new BorderLayout());
+        Theme.trongSuot(tab);
+
+        String[] cols = {"Loại đồ uống", "Số lượng bán", "Doanh thu", "Tỷ trọng %"};
+        tableLoaiModel = new DefaultTableModel(cols, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 3 ? Double.class : Object.class;
+            }
+        };
+        tableLoai = new JTable(tableLoaiModel);
+        Theme.styleBang(tableLoai);
+        tableLoai.getColumnModel().getColumn(3).setCellRenderer(new PhanTramRenderer());
+
+        JScrollPane sp = new JScrollPane(tableLoai);
+        Theme.styleScrollPane(sp);
+        tab.add(sp, BorderLayout.CENTER);
+
+        return tab;
+    }
+
+    private JPanel taoTabTheoNgay() {
+        JPanel tab = new JPanel(new BorderLayout());
+        Theme.trongSuot(tab);
+
+        String[] cols = {"Ngày", "Số hóa đơn", "Doanh thu"};
+        tableNgayModel = new DefaultTableModel(cols, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tableNgay = new JTable(tableNgayModel);
+        Theme.styleBang(tableNgay);
+
+        JScrollPane sp = new JScrollPane(tableNgay);
+        Theme.styleScrollPane(sp);
+        tab.add(sp, BorderLayout.CENTER);
+
+        return tab;
+    }
+
+    /** Cột % vẽ bằng JProgressBar cho dễ so sánh trực quan thay vì chỉ hiện số. */
+    private static class PhanTramRenderer extends JProgressBar implements TableCellRenderer {
+        PhanTramRenderer() {
+            super(0, 100);
+            setStringPainted(true);
+            setForeground(Theme.VANG_DONG);
+            setBackground(Color.WHITE);
+            setBorderPainted(false);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                         boolean hasFocus, int row, int column) {
+            double phanTram = value instanceof Number ? ((Number) value).doubleValue() : 0;
+            setValue((int) Math.round(phanTram));
+            setString(String.format("%.1f%%", phanTram));
+            return this;
+        }
     }
 
     public JSpinner getSpnTuNgay() {
@@ -167,6 +234,22 @@ public class DoanhThuPanel extends JPanel {
 
     public JSpinner getSpnDenNgay() {
         return spnDenNgay;
+    }
+
+    public JButton getBtnHomNay() {
+        return btnHomNay;
+    }
+
+    public JButton getBtnBay7Ngay() {
+        return btnBay7Ngay;
+    }
+
+    public JButton getBtnThangNay() {
+        return btnThangNay;
+    }
+
+    public JButton getBtnNamNay() {
+        return btnNamNay;
     }
 
     public JButton getBtnThongKe() {
@@ -181,35 +264,35 @@ public class DoanhThuPanel extends JPanel {
         return lblTongDoanhThu;
     }
 
-    public JLabel getLblSoHoaDon() {
-        return lblSoHoaDon;
+    public JLabel getLblTongSoHoaDon() {
+        return lblTongSoHoaDon;
     }
 
-    public JLabel getLblSoMonBan() {
-        return lblSoMonBan;
+    public JLabel getLblTongSoMonBan() {
+        return lblTongSoMonBan;
     }
 
-    public JTable getTable() {
-        return table;
+    public JLabel getLblDoanhThuTrungBinh() {
+        return lblDoanhThuTrungBinh;
     }
 
-    public DefaultTableModel getTableModel() {
-        return tableModel;
+    public BieuDoCotPanel getBieuDoCotTongQuan() {
+        return bieuDoCotTongQuan;
     }
 
-    public BieuDoCotPanel getBieuDoCot() {
-        return bieuDoCot;
+    public BieuDoTronPanel getBieuDoTronTongQuan() {
+        return bieuDoTronTongQuan;
     }
 
-    public DefaultTableModel getTableTopDoUongModel() {
-        return tableTopDoUongModel;
+    public DefaultTableModel getTableDoUongModel() {
+        return tableDoUongModel;
     }
 
-    public DefaultTableModel getTableTheoLoaiModel() {
-        return tableTheoLoaiModel;
+    public DefaultTableModel getTableLoaiModel() {
+        return tableLoaiModel;
     }
 
-    public BieuDoTronPanel getBieuDoTron() {
-        return bieuDoTron;
+    public DefaultTableModel getTableNgayModel() {
+        return tableNgayModel;
     }
 }

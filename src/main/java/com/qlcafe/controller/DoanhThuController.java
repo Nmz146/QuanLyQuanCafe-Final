@@ -3,6 +3,7 @@ package com.qlcafe.controller;
 import com.qlcafe.dao.DoanhThuDAO;
 import com.qlcafe.model.DoanhThu;
 import com.qlcafe.model.DoanhThuTheoLoai;
+import com.qlcafe.model.ThongKeTongQuan;
 import com.qlcafe.model.TopDoUong;
 import com.qlcafe.view.revenue.DoanhThuPanel;
 
@@ -16,23 +17,50 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/** Chỉ tính hóa đơn trạng thái DaThanhToan (xem các câu SQL trong DoanhThuDAO). */
 public class DoanhThuController {
 
     private final DoanhThuPanel view;
     private final DoanhThuDAO dao;
-    private final NumberFormat dinhDangTien = NumberFormat.getInstance(new Locale("vi", "VN"));
+    private final NumberFormat dinhDangTien = NumberFormat.getInstance(Locale.US);
 
     public DoanhThuController(DoanhThuPanel view) {
         this.view = view;
         this.dao = new DoanhThuDAO();
 
         initEvents();
+        datKhoangNgay(LocalDate.now(), LocalDate.now());
         thongKe();
     }
 
     private void initEvents() {
+        view.getBtnHomNay().addActionListener(e -> {
+            LocalDate homNay = LocalDate.now();
+            datKhoangNgay(homNay, homNay);
+            thongKe();
+        });
+        view.getBtnBay7Ngay().addActionListener(e -> {
+            LocalDate homNay = LocalDate.now();
+            datKhoangNgay(homNay.minusDays(6), homNay);
+            thongKe();
+        });
+        view.getBtnThangNay().addActionListener(e -> {
+            LocalDate homNay = LocalDate.now();
+            datKhoangNgay(homNay.withDayOfMonth(1), homNay);
+            thongKe();
+        });
+        view.getBtnNamNay().addActionListener(e -> {
+            LocalDate homNay = LocalDate.now();
+            datKhoangNgay(homNay.withDayOfYear(1), homNay);
+            thongKe();
+        });
         view.getBtnThongKe().addActionListener(e -> thongKe());
         view.getBtnLamMoi().addActionListener(e -> lamMoi());
+    }
+
+    private void datKhoangNgay(LocalDate tuNgay, LocalDate denNgay) {
+        view.getSpnTuNgay().setValue(Date.from(tuNgay.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        view.getSpnDenNgay().setValue(Date.from(denNgay.atStartOfDay(ZoneId.systemDefault()).toInstant()));
     }
 
     private void thongKe() {
@@ -44,26 +72,72 @@ public class DoanhThuController {
             return;
         }
 
-        String kieu = view.getCboKieuThongKe().getSelectedItem().toString();
+        ThongKeTongQuan tongQuan = dao.layTongQuan(tuNgay, denNgay);
+        hienThiTongQuan(tongQuan);
 
-        List<DoanhThu> danhSach;
-        switch (kieu) {
-            case "Theo tháng":
-                danhSach = dao.thongKeTheoThang(tuNgay, denNgay);
-                break;
-            case "Theo năm":
-                danhSach = dao.thongKeTheoNam(tuNgay, denNgay);
-                break;
-            default:
-                danhSach = dao.thongKeTheoNgay(tuNgay, denNgay);
-                break;
-        }
+        capNhatTabDoUong(tuNgay, denNgay, tongQuan.getTongDoanhThu());
+        capNhatTabLoai(tuNgay, denNgay, tongQuan.getTongDoanhThu());
+        capNhatTabTheoNgay(tuNgay, denNgay);
+    }
 
-        DefaultTableModel model = view.getTableModel();
+    private void hienThiTongQuan(ThongKeTongQuan tk) {
+        view.getLblTongDoanhThu().setText("Tổng doanh thu: " + dinhDangTien.format(tk.getTongDoanhThu()) + " VNĐ");
+        view.getLblTongSoHoaDon().setText("Tổng hóa đơn: " + tk.getTongSoHoaDon());
+        view.getLblTongSoMonBan().setText("Tổng số món bán: " + tk.getTongSoMonBan());
+        view.getLblDoanhThuTrungBinh().setText("TB / hóa đơn: " + dinhDangTien.format(tk.getDoanhThuTrungBinh()) + " VNĐ");
+    }
+
+    private void capNhatTabDoUong(LocalDate tuNgay, LocalDate denNgay, double tongDoanhThu) {
+        List<TopDoUong> danhSach = dao.doanhThuTatCaDoUong(tuNgay, denNgay);
+
+        DefaultTableModel model = view.getTableDoUongModel();
         model.setRowCount(0);
 
-        int tongSoHoaDon = 0;
-        double tongDoanhThu = 0;
+        for (TopDoUong td : danhSach) {
+            double tyTrong = tongDoanhThu <= 0 ? 0 : (td.getTongTien() / tongDoanhThu) * 100;
+
+            model.addRow(new Object[]{
+                    td.getMaMon(),
+                    td.getTenMon(),
+                    td.getTenLoai(),
+                    td.getSoLuongBan(),
+                    dinhDangTien.format(td.getTongTien()) + " VNĐ",
+                    tyTrong
+            });
+        }
+    }
+
+    private void capNhatTabLoai(LocalDate tuNgay, LocalDate denNgay, double tongDoanhThu) {
+        List<DoanhThuTheoLoai> danhSach = dao.doanhThuTheoLoaiDoUong(tuNgay, denNgay);
+
+        DefaultTableModel model = view.getTableLoaiModel();
+        model.setRowCount(0);
+
+        List<String> nhanBieuDo = new ArrayList<>();
+        List<Double> giaTriBieuDo = new ArrayList<>();
+
+        for (DoanhThuTheoLoai dt : danhSach) {
+            double tyTrong = tongDoanhThu <= 0 ? 0 : (dt.getTongTien() / tongDoanhThu) * 100;
+
+            model.addRow(new Object[]{
+                    dt.getTenLoai(),
+                    dt.getSoLuongBan(),
+                    dinhDangTien.format(dt.getTongTien()) + " VNĐ",
+                    tyTrong
+            });
+
+            nhanBieuDo.add(dt.getTenLoai());
+            giaTriBieuDo.add(dt.getTongTien());
+        }
+
+        view.getBieuDoTronTongQuan().setDuLieu(nhanBieuDo, giaTriBieuDo);
+    }
+
+    private void capNhatTabTheoNgay(LocalDate tuNgay, LocalDate denNgay) {
+        List<DoanhThu> danhSach = dao.thongKeTheoNgay(tuNgay, denNgay);
+
+        DefaultTableModel model = view.getTableNgayModel();
+        model.setRowCount(0);
 
         List<String> nhanBieuDo = new ArrayList<>();
         List<Double> giaTriBieuDo = new ArrayList<>();
@@ -72,73 +146,30 @@ public class DoanhThuController {
             model.addRow(new Object[]{
                     dt.getNhan(),
                     dt.getSoHoaDon(),
-                    dinhDangTien.format(dt.getTongDoanhThu())
+                    dinhDangTien.format(dt.getTongDoanhThu()) + " VNĐ"
             });
-
-            tongSoHoaDon += dt.getSoHoaDon();
-            tongDoanhThu += dt.getTongDoanhThu();
 
             nhanBieuDo.add(dt.getNhan());
             giaTriBieuDo.add(dt.getTongDoanhThu());
         }
 
-        view.getBieuDoCot().setDuLieu(nhanBieuDo, giaTriBieuDo);
-
-        int tongSoMonBan = dao.tongSoMonBan(tuNgay, denNgay);
-
-        view.getLblSoHoaDon().setText("Tổng số hóa đơn: " + tongSoHoaDon);
-        view.getLblSoMonBan().setText("Tổng số món bán: " + tongSoMonBan);
-        view.getLblTongDoanhThu().setText("Tổng doanh thu: " + dinhDangTien.format(tongDoanhThu) + " VNĐ");
-
-        thongKeTopSanPham(tuNgay, denNgay);
-    }
-
-    private void thongKeTopSanPham(LocalDate tuNgay, LocalDate denNgay) {
-        List<TopDoUong> topDoUong = dao.topDoUongBanChay(tuNgay, denNgay, 10);
-
-        DefaultTableModel modelTop = view.getTableTopDoUongModel();
-        modelTop.setRowCount(0);
-
-        for (TopDoUong td : topDoUong) {
-            modelTop.addRow(new Object[]{
-                    td.getTenMon(),
-                    td.getSoLuongBan(),
-                    dinhDangTien.format(td.getTongTien())
-            });
-        }
-
-        List<DoanhThuTheoLoai> theoLoai = dao.doanhThuTheoLoaiDoUong(tuNgay, denNgay);
-
-        DefaultTableModel modelLoai = view.getTableTheoLoaiModel();
-        modelLoai.setRowCount(0);
-
-        List<String> nhanBieuDo = new ArrayList<>();
-        List<Double> giaTriBieuDo = new ArrayList<>();
-
-        for (DoanhThuTheoLoai dt : theoLoai) {
-            modelLoai.addRow(new Object[]{
-                    dt.getTenLoai(),
-                    dt.getSoLuongBan(),
-                    dinhDangTien.format(dt.getTongTien())
-            });
-
-            nhanBieuDo.add(dt.getTenLoai());
-            giaTriBieuDo.add(dt.getTongTien());
-        }
-
-        view.getBieuDoTron().setDuLieu(nhanBieuDo, giaTriBieuDo);
+        view.getBieuDoCotTongQuan().setDuLieu(nhanBieuDo, giaTriBieuDo);
     }
 
     private void lamMoi() {
-        view.getTableModel().setRowCount(0);
-        view.getTableTopDoUongModel().setRowCount(0);
-        view.getTableTheoLoaiModel().setRowCount(0);
-        view.getBieuDoCot().setDuLieu(List.of(), List.of());
-        view.getBieuDoTron().setDuLieu(List.of(), List.of());
+        LocalDate homNay = LocalDate.now();
+        datKhoangNgay(homNay, homNay);
 
-        view.getLblSoHoaDon().setText("Tổng số hóa đơn: 0");
-        view.getLblSoMonBan().setText("Tổng số món bán: 0");
+        view.getTableDoUongModel().setRowCount(0);
+        view.getTableLoaiModel().setRowCount(0);
+        view.getTableNgayModel().setRowCount(0);
+        view.getBieuDoCotTongQuan().setDuLieu(List.of(), List.of());
+        view.getBieuDoTronTongQuan().setDuLieu(List.of(), List.of());
+
         view.getLblTongDoanhThu().setText("Tổng doanh thu: 0 VNĐ");
+        view.getLblTongSoHoaDon().setText("Tổng hóa đơn: 0");
+        view.getLblTongSoMonBan().setText("Tổng số món bán: 0");
+        view.getLblDoanhThuTrungBinh().setText("TB / hóa đơn: 0 VNĐ");
     }
 
     private LocalDate layNgayTuSpinner(JSpinner spinner) {

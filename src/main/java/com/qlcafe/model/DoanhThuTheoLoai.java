@@ -4,6 +4,7 @@ public class DoanhThuTheoLoai {
     private String tenLoai;
     private int soLuongBan;
     private double tongTien;
+    private double tyTrongPhanTram;
 
     public DoanhThuTheoLoai() {
     }
@@ -30,5 +31,13 @@ public class DoanhThuTheoLoai {
 
     public void setTongTien(double tongTien) {
         this.tongTien = tongTien;
+    }
+
+    public double getTyTrongPhanTram() {
+        return tyTrongPhanTram;
+    }
+
+    public void setTyTrongPhanTram(double tyTrongPhanTram) {
+        this.tyTrongPhanTram = tyTrongPhanTram;
     }
 }
