@@ -5,13 +5,21 @@ import com.qlcafe.view.menu.LoaiDoUongPanel;
 import com.qlcafe.view.table.BanCafePanel;
 import com.qlcafe.view.table.SoDoBanPanel;
 import com.qlcafe.view.employee.CaLamPanel;
+import com.qlcafe.view.employee.CaLamDanhMucPanel;
 import com.qlcafe.controller.SoDoBanController;
 import com.qlcafe.controller.CaLamController;
+import com.qlcafe.controller.CaLamDanhMucController;
 import com.qlcafe.view.employee.NhanVienPanel;
 import com.qlcafe.view.bill.HoaDonPanel;
 import com.qlcafe.view.bill.LichSuHoaDonPanel;
 import com.qlcafe.view.revenue.DoanhThuPanel;
 import com.qlcafe.view.log.NhatKyHoatDongPanel;
+import com.qlcafe.view.customer.KhachHangPanel;
+import com.qlcafe.view.inventory.NguyenLieuPanel;
+import com.qlcafe.view.inventory.PhieuNhapPanel;
+import com.qlcafe.view.supplier.NhaCungCapPanel;
+import com.qlcafe.view.account.TaiKhoanPanel;
+import com.qlcafe.view.account.VaiTroPanel;
 import com.qlcafe.controller.DangNhapController;
 import com.qlcafe.controller.DoUongController;
 import com.qlcafe.controller.LoaiDoUongController;
@@ -21,6 +29,12 @@ import com.qlcafe.controller.HoaDonController;
 import com.qlcafe.controller.LichSuHoaDonController;
 import com.qlcafe.controller.NhanVienController;
 import com.qlcafe.controller.NhatKyHoatDongController;
+import com.qlcafe.controller.KhachHangController;
+import com.qlcafe.controller.NguyenLieuController;
+import com.qlcafe.controller.PhieuNhapController;
+import com.qlcafe.controller.NhaCungCapController;
+import com.qlcafe.controller.TaiKhoanController;
+import com.qlcafe.controller.VaiTroController;
 import com.qlcafe.util.Session;
 import com.qlcafe.util.Theme;
 
@@ -151,6 +165,43 @@ public class MainFrame extends JFrame {
             themNutMenu("Nhật ký hoạt động", e -> {
                 NhatKyHoatDongPanel panel = new NhatKyHoatDongPanel();
                 new NhatKyHoatDongController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Khách hàng", e -> {
+                KhachHangPanel panel = new KhachHangPanel();
+                new KhachHangController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Danh mục ca làm", e -> {
+                CaLamDanhMucPanel panel = new CaLamDanhMucPanel();
+                new CaLamDanhMucController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Tài khoản", e -> {
+                TaiKhoanPanel panel = new TaiKhoanPanel();
+                new TaiKhoanController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Vai trò / Phân quyền", e -> {
+                VaiTroPanel panel = new VaiTroPanel();
+                new VaiTroController(panel);
+                showPanel(panel);
+            });
+
+            themTieuDeNhom("KHO & NHÀ CUNG CẤP");
+            themNutMenu("Nguyên liệu", e -> {
+                NguyenLieuPanel panel = new NguyenLieuPanel();
+                new NguyenLieuController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Nhà cung cấp", e -> {
+                NhaCungCapPanel panel = new NhaCungCapPanel();
+                new NhaCungCapController(panel);
+                showPanel(panel);
+            });
+            themNutMenu("Phiếu nhập hàng", e -> {
+                PhieuNhapPanel panel = new PhieuNhapPanel();
+                new PhieuNhapController(panel);
                 showPanel(panel);
             });
         }
