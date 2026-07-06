@@ -32,7 +32,6 @@ public class VaiTroPanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ VAI TRÒ / PHÂN QUYỀN");
-        add(lblTitle, BorderLayout.NORTH);
 
         JPanel formPanel = new JPanel(new GridLayout(3, 2, 10, 10));
         Theme.trongSuot(formPanel);
@@ -78,7 +77,11 @@ public class VaiTroPanel extends JPanel {
         centerPanel.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(centerPanel);
 
-        add(centerPanel, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(centerPanel, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {"ID", "Tên vai trò", "Mô tả"};
         tableModel = new DefaultTableModel(columns, 0);
@@ -86,10 +89,9 @@ public class VaiTroPanel extends JPanel {
         Theme.styleBang(table);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(0, 300));
         Theme.styleScrollPane(scrollPane);
 
-        add(scrollPane, BorderLayout.SOUTH);
+        add(scrollPane, BorderLayout.CENTER);
     }
 
     public JTextField getTxtTenVaiTro() {

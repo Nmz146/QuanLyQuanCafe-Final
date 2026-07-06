@@ -42,7 +42,6 @@ public class NhanVienPanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ NHÂN VIÊN");
-        add(lblTitle, BorderLayout.NORTH);
 
         JPanel formPanel = new JPanel(new GridLayout(5,4,10,10));
 
@@ -132,7 +131,11 @@ public class NhanVienPanel extends JPanel {
         centerPanel.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(formPanel, buttonPanel, centerPanel);
 
-        add(centerPanel, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(centerPanel, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {
                 "ID",
@@ -153,10 +156,9 @@ public class NhanVienPanel extends JPanel {
         Theme.styleBang(table);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(0,300));
         Theme.styleScrollPane(scrollPane);
 
-        add(scrollPane,BorderLayout.SOUTH);
+        add(scrollPane,BorderLayout.CENTER);
     }
 
     public JTextField getTxtMaNV() {

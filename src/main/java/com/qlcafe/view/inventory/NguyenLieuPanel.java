@@ -27,7 +27,6 @@ public class NguyenLieuPanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ NGUYÊN LIỆU");
-        add(lblTitle, BorderLayout.NORTH);
 
         formPanel = new JPanel(new GridLayout(3, 4, 10, 10));
 
@@ -96,7 +95,11 @@ public class NguyenLieuPanel extends JPanel {
         topContent.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(formPanel, buttonPanel, searchPanel, topContent);
 
-        add(topContent, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(topContent, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {
                 "ID", "Mã NL", "Tên nguyên liệu", "ĐVT", "Tồn kho",
@@ -113,10 +116,9 @@ public class NguyenLieuPanel extends JPanel {
         Theme.styleBang(table);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(0, 300));
         Theme.styleScrollPane(scrollPane);
 
-        add(scrollPane, BorderLayout.SOUTH);
+        add(scrollPane, BorderLayout.CENTER);
     }
 
     public JTextField getTxtMaNguyenLieu() {

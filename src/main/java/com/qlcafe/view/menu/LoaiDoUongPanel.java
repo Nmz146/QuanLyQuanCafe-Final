@@ -26,7 +26,6 @@ public class LoaiDoUongPanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ LOẠI ĐỒ UỐNG");
-        add(lblTitle, BorderLayout.NORTH);
 
         JPanel formPanel = new JPanel(new BorderLayout(10, 10));
 
@@ -65,7 +64,11 @@ public class LoaiDoUongPanel extends JPanel {
         formPanel.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(formPanel, inputPanel, buttonPanel);
 
-        add(formPanel, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(formPanel, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {"ID", "Tên loại"};
 
@@ -75,7 +78,7 @@ public class LoaiDoUongPanel extends JPanel {
 
         JScrollPane scrollPane = new JScrollPane(table);
         Theme.styleScrollPane(scrollPane);
-        add(scrollPane, BorderLayout.SOUTH);
+        add(scrollPane, BorderLayout.CENTER);
     }
 
     private void loadFakeData() {

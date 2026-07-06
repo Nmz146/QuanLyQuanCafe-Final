@@ -34,7 +34,6 @@ public class TaiKhoanPanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ TÀI KHOẢN");
-        add(lblTitle, BorderLayout.NORTH);
 
         JPanel formPanel = new JPanel(new GridLayout(3, 4, 10, 10));
         Theme.trongSuot(formPanel);
@@ -93,7 +92,11 @@ public class TaiKhoanPanel extends JPanel {
         centerPanel.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(centerPanel);
 
-        add(centerPanel, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(centerPanel, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {"ID", "Tên đăng nhập", "Nhân viên", "Vai trò", "Trạng thái", "Đăng nhập cuối"};
         tableModel = new DefaultTableModel(columns, 0);
@@ -101,10 +104,9 @@ public class TaiKhoanPanel extends JPanel {
         Theme.styleBang(table);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(0, 300));
         Theme.styleScrollPane(scrollPane);
 
-        add(scrollPane, BorderLayout.SOUTH);
+        add(scrollPane, BorderLayout.CENTER);
     }
 
     public JTextField getTxtTenDangNhap() {

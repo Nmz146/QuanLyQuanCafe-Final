@@ -26,7 +26,6 @@ public class BanCafePanel extends JPanel {
         Theme.apDungNenToiChoPanel(this);
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ BÀN CAFE");
-        add(lblTitle, BorderLayout.NORTH);
 
         JPanel formPanel = new JPanel(new GridLayout(3, 4, 10, 10));
 
@@ -78,7 +77,11 @@ public class BanCafePanel extends JPanel {
         topPanel.add(buttonPanel, BorderLayout.SOUTH);
         Theme.trongSuot(formPanel, buttonPanel, topPanel);
 
-        add(topPanel, BorderLayout.CENTER);
+        JPanel top = new JPanel(new BorderLayout(0, 10));
+        Theme.trongSuot(top);
+        top.add(lblTitle, BorderLayout.NORTH);
+        top.add(topPanel, BorderLayout.CENTER);
+        add(top, BorderLayout.NORTH);
 
         String[] columns = {
                 "ID", "Mã bàn", "Tên bàn", "Khu vực", "Sức chứa", "Trạng thái"
@@ -90,7 +93,7 @@ public class BanCafePanel extends JPanel {
 
         JScrollPane scrollPane = new JScrollPane(table);
         Theme.styleScrollPane(scrollPane);
-        add(scrollPane, BorderLayout.SOUTH);
+        add(scrollPane, BorderLayout.CENTER);
 
 //        btnThem.addActionListener(e -> themBan());
 //        btnSua.addActionListener(e -> suaBan());

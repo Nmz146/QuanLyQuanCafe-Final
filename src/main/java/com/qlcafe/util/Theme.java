@@ -246,7 +246,7 @@ public class Theme {
         apDungBienTheNut(btn, "danger", Color.WHITE);
     }
 
-    
+
     public static void styleNutNhat(JButton btn) {
         apDungBienTheNut(btn, "ghost", CHU_PHU);
     }
@@ -266,6 +266,23 @@ public class Theme {
     // =====================================================================
     // Ô nhập liệu / combo box
     // =====================================================================
+
+    /** Chiều cao tối thiểu dùng chung cho JTextField/JComboBox/JSpinner để chữ không bị cắt. */
+    public static final int CHIEU_CAO_O_NHAP = 36;
+
+    /**
+     * Ép chiều cao preferred/minimum tối thiểu cho một component ô nhập (giữ nguyên chiều
+     * rộng tự nhiên đã tính từ font/nội dung) - áp dụng SAU khi đã setFont/setBorder để
+     * getPreferredSize() phản ánh đúng font/border mới.
+     */
+    private static void epChieuCaoToiThieu(JComponent comp) {
+        Dimension pref = comp.getPreferredSize();
+        int caoMoi = Math.max(pref.height, CHIEU_CAO_O_NHAP);
+        comp.setPreferredSize(new Dimension(pref.width, caoMoi));
+
+        Dimension min = comp.getMinimumSize();
+        comp.setMinimumSize(new Dimension(min.width, caoMoi));
+    }
 
     /** Style ô nhập liệu (JTextField/JPasswordField): nền trắng, viên thuốc, sáng xanh khi focus. */
     public static void styleONhap(JTextField field) {
@@ -287,6 +304,7 @@ public class Theme {
                 field.setBorder(vienONhap(false));
             }
         });
+        epChieuCaoToiThieu(field);
     }
 
     private static Border vienONhap(boolean focus) {
@@ -317,6 +335,7 @@ public class Theme {
                 return lbl;
             }
         });
+        epChieuCaoToiThieu(combo);
     }
 
     private static class FlatComboUI extends BasicComboBoxUI {
@@ -351,6 +370,7 @@ public class Theme {
             textField.setBorder(new EmptyBorder(6, 10, 6, 6));
             textField.setHorizontalAlignment(SwingConstants.LEFT);
         }
+        epChieuCaoToiThieu(spinner);
     }
 
     // =====================================================================

@@ -38,6 +38,7 @@ import com.qlcafe.controller.VaiTroController;
 import com.qlcafe.util.Session;
 import com.qlcafe.util.Theme;
 
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -47,6 +48,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 
 public class MainFrame extends JFrame {
 
@@ -89,7 +91,7 @@ public class MainFrame extends JFrame {
 
         menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
-        menuPanel.setPreferredSize(new Dimension(250, 0));
+        //menuPanel.setPreferredSize(new Dimension(250, 0));
         menuPanel.setBackground(Theme.NEN_SIDEBAR);
         menuPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.VIEN),
@@ -111,7 +113,15 @@ public class MainFrame extends JFrame {
         contentPanel.setBackground(Theme.NEN_NOI_DUNG);
         contentWrap.add(contentPanel, BorderLayout.CENTER);
 
-        add(menuPanel, BorderLayout.WEST);
+        //add(menuPanel, BorderLayout.WEST);
+        JScrollPane menuScrollPane = new JScrollPane(menuPanel);
+        menuScrollPane.setPreferredSize(new Dimension(250, 0));
+        menuScrollPane.setBorder(null);
+        menuScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        menuScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        styleSidebarScrollBar(menuScrollPane);
+
+        add(menuScrollPane, BorderLayout.WEST);
         add(contentWrap, BorderLayout.CENTER);
 
         // --- Sơ đồ bàn: mọi tài khoản đều thấy, đây là màn hình chủ đạo (đã tích hợp
@@ -391,5 +401,62 @@ public class MainFrame extends JFrame {
         contentPanel.add(panel, BorderLayout.CENTER);
         contentPanel.revalidate();
         contentPanel.repaint();
+    }
+    private void styleSidebarScrollBar(JScrollPane scrollPane) {
+        JScrollBar verticalBar = scrollPane.getVerticalScrollBar();
+
+        verticalBar.setUnitIncrement(16);
+        verticalBar.setPreferredSize(new Dimension(8, 0));
+        verticalBar.setBackground(Theme.NEN_SIDEBAR);
+
+        verticalBar.setUI(new BasicScrollBarUI() {
+            @Override
+            protected void configureScrollBarColors() {
+                this.thumbColor = Theme.VANG_DONG;
+                this.trackColor = Theme.NEN_SIDEBAR;
+            }
+
+            @Override
+            protected JButton createDecreaseButton(int orientation) {
+                return createZeroButton();
+            }
+
+            @Override
+            protected JButton createIncreaseButton(int orientation) {
+                return createZeroButton();
+            }
+
+            private JButton createZeroButton() {
+                JButton button = new JButton();
+                button.setPreferredSize(new Dimension(0, 0));
+                button.setMinimumSize(new Dimension(0, 0));
+                button.setMaximumSize(new Dimension(0, 0));
+                return button;
+            }
+
+            @Override
+            protected void paintThumb(Graphics g, JComponent c, Rectangle thumbBounds) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                g2.setColor(Theme.VANG_DONG);
+                g2.fillRoundRect(
+                        thumbBounds.x + 1,
+                        thumbBounds.y + 2,
+                        thumbBounds.width - 2,
+                        thumbBounds.height - 4,
+                        8,
+                        8
+                );
+
+                g2.dispose();
+            }
+
+            @Override
+            protected void paintTrack(Graphics g, JComponent c, Rectangle trackBounds) {
+                g.setColor(Theme.NEN_SIDEBAR);
+                g.fillRect(trackBounds.x, trackBounds.y, trackBounds.width, trackBounds.height);
+            }
+        });
     }
 }
