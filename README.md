@@ -68,7 +68,6 @@ Mật khẩu: 123456
 ```
 
 
-
 ## Hướng dẫn chạy
 
 1. Restore hoặc Execute file SQL trong thư mục `database`.
