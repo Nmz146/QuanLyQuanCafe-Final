@@ -2,6 +2,7 @@ package com.qlcafe.view;
 
 import com.qlcafe.view.menu.DoUongPanel;
 import com.qlcafe.view.menu.LoaiDoUongPanel;
+import com.qlcafe.view.menu.MenuDoUongPanel;
 import com.qlcafe.view.table.BanCafePanel;
 import com.qlcafe.view.table.SoDoBanPanel;
 import com.qlcafe.view.employee.CaLamPanel;
@@ -23,6 +24,7 @@ import com.qlcafe.view.account.VaiTroPanel;
 import com.qlcafe.controller.DangNhapController;
 import com.qlcafe.controller.DoUongController;
 import com.qlcafe.controller.LoaiDoUongController;
+import com.qlcafe.controller.MenuDoUongController;
 import com.qlcafe.controller.BanCafeController;
 import com.qlcafe.controller.DoanhThuController;
 import com.qlcafe.controller.HoaDonController;
@@ -35,6 +37,9 @@ import com.qlcafe.controller.PhieuNhapController;
 import com.qlcafe.controller.NhaCungCapController;
 import com.qlcafe.controller.TaiKhoanController;
 import com.qlcafe.controller.VaiTroController;
+import com.qlcafe.dao.BanCafeDAO;
+import com.qlcafe.dao.DatBanDAO;
+import com.qlcafe.model.DatBan;
 import com.qlcafe.util.IconHelper;
 import com.qlcafe.util.Session;
 import com.qlcafe.util.Theme;
@@ -59,13 +64,20 @@ public class MainFrame extends JFrame {
     /** Khoảng cách đều giữa các mục menu trong sidebar. */
     private static final int KHOANG_CACH_MUC_MENU = 6;
 
+    private static final int CHU_KY_KIEM_TRA_DAT_BAN_MS = 60_000;
+
     private JPanel contentPanel;
     private JPanel menuPanel;
     private JLabel lblDongHo;
     private Timer dongHoTimer;
+    private Timer datBanTimer;
     private final boolean laAdmin = Session.laAdmin();
     private final List<JButton> nutMenu = new ArrayList<>();
     private JButton nutDangChon;
+
+    private final DatBanDAO datBanDAO = new DatBanDAO();
+    private final BanCafeDAO banCafeDAO = new BanCafeDAO();
+    private SoDoBanController soDoBanController;
 
     public MainFrame() {
         initUI();
@@ -79,20 +91,21 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         getContentPane().setBackground(Theme.NEN_CHINH);
 
-        // Dừng Timer đồng hồ khi cửa sổ đóng (đăng xuất) để không rò rỉ Timer chạy nền
-        // qua các lần đăng nhập lại.
+        // Dừng các Timer chạy nền khi đóng cửa sổ, tránh rò rỉ qua các lần đăng nhập lại
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
                 if (dongHoTimer != null) {
                     dongHoTimer.stop();
                 }
+                if (datBanTimer != null) {
+                    datBanTimer.stop();
+                }
             }
         });
 
         menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
-        //menuPanel.setPreferredSize(new Dimension(250, 0));
         menuPanel.setBackground(Theme.NEN_SIDEBAR);
         menuPanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.VIEN),
@@ -106,15 +119,13 @@ public class MainFrame extends JFrame {
         contentWrap.setBackground(Theme.NEN_CHINH);
         contentWrap.setBorder(new EmptyBorder(18, 18, 18, 18));
 
-        // Thanh đồng hồ nằm ở contentWrap (KHÔNG nằm trong contentPanel) nên không bị
-        // xóa mỗi khi showPanel() gọi contentPanel.removeAll() lúc chuyển màn hình.
+        // Đặt ở contentWrap chứ không phải contentPanel để khỏi bị xóa khi chuyển màn hình
         contentWrap.add(taoThanhDongHo(), BorderLayout.NORTH);
 
         contentPanel = new JPanel(new BorderLayout());
         contentPanel.setBackground(Theme.NEN_NOI_DUNG);
         contentWrap.add(contentPanel, BorderLayout.CENTER);
 
-        //add(menuPanel, BorderLayout.WEST);
         JScrollPane menuScrollPane = new JScrollPane(menuPanel);
         menuScrollPane.setPreferredSize(new Dimension(250, 0));
         menuScrollPane.setBorder(null);
@@ -125,9 +136,7 @@ public class MainFrame extends JFrame {
         add(menuScrollPane, BorderLayout.WEST);
         add(contentWrap, BorderLayout.CENTER);
 
-        // --- Mỗi mục sidebar chỉ hiện khi tài khoản có quyền tương ứng (Session.hasPermission),
-        // KHÔNG còn dựa cứng vào laAdmin - vai trò tùy chỉnh (vd. "Kiểm kho") chỉ thấy đúng
-        // những mục được cấp quyền. Admin luôn có mọi quyền (xem Session.hasPermission). ---
+        // Mỗi mục sidebar chỉ hiện khi có quyền tương ứng, không còn dựa cứng vào laAdmin
         if (co("BAN_XEM", "BAN_XEM_SO_DO", "POS_XEM")) {
             themNutMenu("Sơ đồ bàn", "table", e -> moSoDoBan());
         }
@@ -141,9 +150,8 @@ public class MainFrame extends JFrame {
         }
         if (co("DO_UONG_XEM")) {
             themNutMenu("Menu đồ uống", "coffee", e -> {
-                DoUongPanel panel = new DoUongPanel();
-                new DoUongController(panel);
-                panel.setCheDoChiXem(!co("DO_UONG_THEM", "DO_UONG_SUA", "DO_UONG_XOA"));
+                MenuDoUongPanel panel = new MenuDoUongPanel();
+                new MenuDoUongController(panel);
                 showPanel(panel);
             });
         }
@@ -156,12 +164,20 @@ public class MainFrame extends JFrame {
         }
 
         boolean coMucQuanTri = co(
+                "DO_UONG_THEM", "DO_UONG_SUA", "DO_UONG_XOA",
                 "LOAI_DO_UONG_XEM", "BAN_THEM", "BAN_SUA", "BAN_XOA",
                 "NHAN_VIEN_XEM", "HOA_DON_XEM", "THONG_KE_XEM", "NHAT_KY_XEM",
                 "KHACH_HANG_XEM", "CA_LAM_XEM", "TAI_KHOAN_XEM", "VAI_TRO_XEM"
         );
         if (coMucQuanTri) {
             themTieuDeNhom("QUẢN TRỊ");
+        }
+        if (co("DO_UONG_THEM", "DO_UONG_SUA", "DO_UONG_XOA")) {
+            themNutMenu("Quản lý đồ uống", "coffee", e -> {
+                DoUongPanel panel = new DoUongPanel();
+                new DoUongController(panel);
+                showPanel(panel);
+            });
         }
         if (co("LOAI_DO_UONG_XEM")) {
             themNutMenu("Loại đồ uống", "category", e -> {
@@ -283,16 +299,44 @@ public class MainFrame extends JFrame {
         menuPanel.add(btnDangXuat);
 
         moManHinhBanDau();
+        khoiDongDatBanTimer();
     }
 
-    /**
-     * Mở màn hình đầu tiên sau khi đăng nhập. Trước đây luôn ép mở Sơ đồ bàn, nhưng từ
-     * khi có phân quyền chi tiết, một vai trò tùy chỉnh (vd. "Kiểm kho") có thể không có
-     * quyền BAN_XEM/POS_XEM nên mục "Sơ đồ bàn" không hiện trong sidebar - mở đại mục đó
-     * sẽ vừa sai vừa gây lẫn lộn. Thay vào đó: bấm hộ nút sidebar đầu tiên mà tài khoản
-     * thực sự thấy được; nếu tài khoản không có quyền nào cả (trường hợp hiếm) thì hiện
-     * một màn hình thông báo thay vì màn trắng.
-     */
+    // Kiểm tra đặt bàn quá giờ mỗi 60s, chạy nền bất kể màn hình nào đang mở
+    private void khoiDongDatBanTimer() {
+        datBanTimer = new Timer(CHU_KY_KIEM_TRA_DAT_BAN_MS, e -> kiemTraDatBanQuaGio());
+        datBanTimer.start();
+    }
+
+    // Chuyển đặt bàn trễ giờ sang QuaGio, trả bàn về Trong - chỉ lấy đặt bàn còn DangCho
+    // nên bàn đã báo rồi sẽ không bị báo lại lần 2
+    private void kiemTraDatBanQuaGio() {
+        List<DatBan> danhSachQuaGio = datBanDAO.getDatBanQuaGio(LocalDateTime.now());
+
+        if (danhSachQuaGio.isEmpty()) {
+            return;
+        }
+
+        StringBuilder thongBao = new StringBuilder();
+        for (DatBan datBan : danhSachQuaGio) {
+            datBanDAO.updateTrangThai(datBan.getDatBanId(), "QuaGio");
+            banCafeDAO.updateTrangThai(datBan.getBanId(), "Trong");
+
+            thongBao.append("Bàn ").append(datBan.getTenBan())
+                    .append(" - khách ").append(datBan.getTenKhach())
+                    .append(" đã quá giờ đặt bàn.\n");
+        }
+
+        JOptionPane.showMessageDialog(this, thongBao.toString().trim(),
+                "Quá giờ đặt bàn", JOptionPane.WARNING_MESSAGE);
+
+        if (soDoBanController != null) {
+            soDoBanController.reload();
+        }
+    }
+
+    // Bấm hộ nút sidebar đầu tiên mà tài khoản thấy được (không ép mở Sơ đồ bàn vì có
+    // vai trò không có quyền xem bàn), nếu không có quyền nào thì hiện màn thông báo
     private void moManHinhBanDau() {
         if (!nutMenu.isEmpty()) {
             nutMenu.get(0).doClick();
@@ -409,12 +453,7 @@ public class MainFrame extends JFrame {
         themNutMenu(label, null, action);
     }
 
-    /**
-     * Tạo nút menu sidebar, có thể kèm icon bên trái text (tenIcon = tên file icon
-     * không đuôi trong resources/icons/, xem IconHelper). Truyền null cho tenIcon để
-     * tạo nút không icon (giữ tương thích với các lời gọi themNutMenu 2 tham số cũ).
-     * Giữ nguyên toàn bộ style Theme.styleNutMenu hiện có, chỉ bổ sung icon + canh trái.
-     */
+    // tenIcon là tên file icon không đuôi trong resources/icons/, truyền null nếu không cần icon
     private void themNutMenu(String label, String tenIcon, java.awt.event.ActionListener action) {
         JButton btn = new JButton(label);
         Theme.styleNutMenu(btn);
@@ -436,11 +475,7 @@ public class MainFrame extends JFrame {
         menuPanel.add(Box.createRigidArea(new Dimension(0, KHOANG_CACH_MUC_MENU)));
     }
 
-    /**
-     * Thanh hiển thị ngày giờ hiện tại, đặt ở góc trên bên phải khu vực content (nằm
-     * trong contentWrap, phía trên contentPanel) nên luôn hiển thị xuyên suốt mọi màn
-     * hình mà không bị mất khi chuyển trang. Tự cập nhật mỗi giây bằng javax.swing.Timer.
-     */
+    // Thanh giờ đặt ở contentWrap nên không mất khi chuyển màn hình, tự cập nhật mỗi giây
     private JPanel taoThanhDongHo() {
         JPanel thanh = new JPanel(new BorderLayout());
         thanh.setOpaque(false);
@@ -474,8 +509,8 @@ public class MainFrame extends JFrame {
 
     private void moSoDoBan() {
         SoDoBanPanel panel = new SoDoBanPanel();
-        SoDoBanController controller = new SoDoBanController(panel);
-        showPanel(controller.taoPanelTongThe());
+        soDoBanController = new SoDoBanController(panel);
+        showPanel(soDoBanController.taoPanelTongThe());
     }
 
     private void dangXuat() {

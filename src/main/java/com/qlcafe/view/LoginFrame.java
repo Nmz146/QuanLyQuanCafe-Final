@@ -102,11 +102,7 @@ public class LoginFrame extends JFrame {
         return khung;
     }
 
-    /**
-     * Khung trang trí bên phải: không dùng ảnh chụp bên ngoài (tránh nhúng ảnh/nhãn
-     * hiệu của bên thứ ba) mà vẽ nền gradient ấm + hoạ tiết ly cà phê để gợi không khí
-     * "premium cafe" tương tự bố cục 2 cột của các ảnh tham khảo.
-     */
+    // Tự vẽ gradient + hoạ tiết ly cà phê thay vì dùng ảnh chụp ngoài (tránh nhúng ảnh bên thứ ba)
     private JPanel taoKhungTrangTri() {
         JPanel khung = new JPanel(new GridBagLayout()) {
             @Override

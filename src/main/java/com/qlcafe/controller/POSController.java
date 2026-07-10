@@ -20,15 +20,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Điều khiển màn hình POS/Bán hàng. Nguồn dữ liệu DUY NHẤT là database:
- * - Mỗi bàn tại một thời điểm chỉ có tối đa 1 hóa đơn ở trạng thái "DangPhucVu"
- *   (xem {@link HoaDonDAO#getHoaDonDangPhucVuTheoBan}).
- * - Chọn bàn nào thì nạp lại đúng hóa đơn + chi tiết hóa đơn của bàn đó từ DB.
- * - Không giữ giỏ hàng tạm trong RAM: mọi thao tác thêm/xóa món/thanh toán/làm mới
- *   đều ghi thẳng xuống DB rồi nạp lại bảng từ DB, nên tắt/mở lại app hay đổi bàn
- *   qua lại đều không mất dữ liệu và luôn khớp với Quản lý bàn/Hóa đơn/Doanh thu.
- */
+// Không giữ giỏ hàng tạm trong RAM: mọi thao tác đều ghi thẳng xuống DB rồi nạp lại
+// bảng từ DB, nên đổi bàn/tắt mở app lại không bao giờ mất hay lệch dữ liệu
 public class POSController {
 
     private final POSPanel view;
@@ -86,10 +79,7 @@ public class POSController {
         }
     }
 
-    /**
-     * Cho phép nơi khác (ví dụ Sơ đồ bàn) mở POS và chọn sẵn đúng bàn vừa click,
-     * đồng thời nạp lại ngay hóa đơn đang phục vụ (nếu có) của bàn đó từ DB.
-     */
+    // Cho Sơ đồ bàn gọi để mở POS sẵn đúng bàn vừa click
     public void chonBanTheoId(int banId) {
         for (int i = 0; i < danhSachBan.size(); i++) {
             if (danhSachBan.get(i).getBanId() == banId) {
@@ -117,11 +107,8 @@ public class POSController {
         }
     }
 
-    /**
-     * Nạp lại đúng hóa đơn "DangPhucVu" (nếu có) của bàn đang chọn trên combo từ DB
-     * rồi vẽ lại JTable. "Mang đi" luôn bắt đầu một hóa đơn mới (bàn null không thể
-     * tra cứu lại vì có thể có nhiều đơn mang-đi đồng thời).
-     */
+    // "Mang đi" luôn bắt đầu hóa đơn mới vì bàn null không tra lại được (có thể có
+    // nhiều đơn mang-đi cùng lúc)
     private void taiHoaDonTheoBanDangChon() {
         Object selected = view.getCboBan().getSelectedItem();
 

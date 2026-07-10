@@ -375,11 +375,7 @@ public class VaiTroController {
         }
     }
 
-    /**
-     * Nạp lại checkbox theo đúng quyền của vai trò được chọn ở combo "Sao chép quyền từ".
-     * CHỈ cập nhật các checkbox đang hiển thị - phải bấm "Lưu quyền" mới thật sự ghi xuống DB,
-     * để admin còn cơ hội xem lại/chỉnh sửa trước khi lưu.
-     */
+    // Chỉ tick checkbox theo vai trò được chọn để copy, chưa ghi DB - phải bấm Lưu quyền mới lưu
     private void saoChepQuyen() {
         int row = view.getTable().getSelectedRow();
         if (row == -1) {

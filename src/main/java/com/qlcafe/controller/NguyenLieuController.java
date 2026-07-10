@@ -274,10 +274,7 @@ public class NguyenLieuController {
         view.getTxtGiaNhapGanNhat().setText(model.getValueAt(row, 6).toString());
     }
 
-    /**
-     * Đổi 3 chuỗi nhập liệu (tồn kho, mức cảnh báo, giá nhập) sang số và kiểm tra
-     * không âm. Trả về null (và tự hiển thị thông báo lỗi) nếu không hợp lệ.
-     */
+    // Đổi 3 ô nhập sang số, trả về null (và tự báo lỗi) nếu rỗng/âm/không hợp lệ
     private double[] doiVaKiemTraSoLieu(String soLuongTonText, String mucCanhBaoText, String giaNhapText) {
         if (soLuongTonText.isEmpty() || mucCanhBaoText.isEmpty() || giaNhapText.isEmpty()) {
             JOptionPane.showMessageDialog(view, "Vui lòng nhập đầy đủ tồn kho, mức cảnh báo và giá nhập!");

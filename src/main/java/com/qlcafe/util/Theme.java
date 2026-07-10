@@ -13,6 +13,9 @@ import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.awt.font.TextAttribute;
 import java.util.HashMap;
 import java.util.Map;
@@ -36,9 +39,10 @@ public class Theme {
     public static final Color DO = new Color(224, 90, 90);
     public static final Color VANG = new Color(232, 178, 74);
 
-    // ===== Bảng màu mở rộng cho design system mới =====
+    // Bảng màu mở rộng
     public static final Color NEN_THE = new Color(255, 255, 255);
     public static final Color NEN_HOVER = new Color(247, 240, 232);
+    public static final Color HANG_HOVER = new Color(250, 231, 209);
     public static final Color VIEN = new Color(230, 223, 213);
     public static final Color CA_PHE_DAM = new Color(74, 46, 35);
     public static final Color CA_PHE = new Color(150, 116, 89);
@@ -52,7 +56,7 @@ public class Theme {
 
     public static final Color TRANG_THAI_TRONG = new Color(129, 181, 118);
     public static final Color TRANG_THAI_DANG_SU_DUNG = new Color(222, 121, 95);
-    public static final Color TRANG_THAI_DAT_TRUOC = new Color(230, 178, 76);
+    public static final Color TRANG_THAI_DAT_TRUOC = new Color(129, 140, 214);
 
     private static final Color VO_HIEU_NHAT = new Color(245, 227, 210);
     private static final Color VO_HIEU_DAM = new Color(232, 205, 180);
@@ -263,18 +267,12 @@ public class Theme {
         btn.repaint();
     }
 
-    // =====================================================================
     // Ô nhập liệu / combo box
-    // =====================================================================
 
     /** Chiều cao tối thiểu dùng chung cho JTextField/JComboBox/JSpinner để chữ không bị cắt. */
     public static final int CHIEU_CAO_O_NHAP = 36;
 
-    /**
-     * Ép chiều cao preferred/minimum tối thiểu cho một component ô nhập (giữ nguyên chiều
-     * rộng tự nhiên đã tính từ font/nội dung) - áp dụng SAU khi đã setFont/setBorder để
-     * getPreferredSize() phản ánh đúng font/border mới.
-     */
+    // Gọi SAU khi đã setFont/setBorder để getPreferredSize() tính đúng font/border mới
     private static void epChieuCaoToiThieu(JComponent comp) {
         Dimension pref = comp.getPreferredSize();
         int caoMoi = Math.max(pref.height, CHIEU_CAO_O_NHAP);
@@ -373,9 +371,7 @@ public class Theme {
         epChieuCaoToiThieu(spinner);
     }
 
-    // =====================================================================
     // Bảng dữ liệu (JTable) + JScrollPane
-    // =====================================================================
 
     /** Style bảng dữ liệu: nền trắng, header nâu cà phê đậm chữ trắng, chọn dòng xanh dương. */
     public static void styleBang(JTable table) {
@@ -404,6 +400,9 @@ public class Theme {
                 if (isSelected) {
                     lbl.setBackground(XANH_DUONG);
                     lbl.setForeground(Color.WHITE);
+                } else if (row == layDongDangHover(t)) {
+                    lbl.setBackground(HANG_HOVER);
+                    lbl.setForeground(CHU_CHINH);
                 } else {
                     lbl.setBackground(row % 2 == 0 ? Color.WHITE : NEN_HOVER);
                     lbl.setForeground(CHU_CHINH);
@@ -427,6 +426,35 @@ public class Theme {
                 lbl.setHorizontalAlignment(SwingConstants.LEFT);
                 lbl.setBorder(new EmptyBorder(10, 14, 10, 14));
                 return lbl;
+            }
+        });
+    }
+
+    private static int layDongDangHover(JTable t) {
+        Object gt = t.getClientProperty("theme.hoverRow");
+        return gt instanceof Integer ? (Integer) gt : -1;
+    }
+
+    // Opt-in: chỉ bảng nào gọi hàm này mới sáng dòng khi hover, gọi sau styleBang
+    public static void themHieuUngHoverBang(JTable table) {
+        table.putClientProperty("theme.hoverRow", -1);
+
+        table.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                int row = table.rowAtPoint(e.getPoint());
+                if (!Integer.valueOf(row).equals(table.getClientProperty("theme.hoverRow"))) {
+                    table.putClientProperty("theme.hoverRow", row);
+                    table.repaint();
+                }
+            }
+        });
+
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseExited(MouseEvent e) {
+                table.putClientProperty("theme.hoverRow", -1);
+                table.repaint();
             }
         });
     }
@@ -527,9 +555,7 @@ public class Theme {
         }
     }
 
-    // =====================================================================
-    // UI tuỳ biến cho nút bấm dạng viên thuốc (pill), đăng ký toàn cục
-    // =====================================================================
+    // UI nút bấm dạng viên thuốc (pill), đăng ký toàn cục
 
     public static class PillButtonUI extends BasicButtonUI {
 
@@ -676,9 +702,7 @@ public class Theme {
         }
     }
 
-    // =====================================================================
-    // Panel bo góc dùng cho thẻ (card), ví dụ khung đăng nhập, ô thống kê.
-    // =====================================================================
+    // Panel bo góc dùng cho thẻ (card), ví dụ khung đăng nhập, ô thống kê
 
     public static class RoundedPanel extends JPanel {
         private final int bankinh;
@@ -726,9 +750,7 @@ public class Theme {
         }
     }
 
-    // =====================================================================
     // Tiện ích màu sắc
-    // =====================================================================
 
     private static int gioiHan(int v) {
         return Math.max(0, Math.min(255, v));

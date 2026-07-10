@@ -50,10 +50,7 @@ public class VaiTroQuyenDAO {
         return false;
     }
 
-    /**
-     * Thay toàn bộ quyền của 1 vai trò bằng danh sách quyenIds mới (xóa hết rồi chèn lại
-     * trong cùng 1 transaction - hoặc lưu đầy đủ, hoặc không đổi gì nếu có lỗi).
-     */
+    // Xóa hết rồi chèn lại trong cùng 1 transaction - lưu đầy đủ hoặc không đổi gì nếu lỗi
     public boolean updatePermissions(int vaiTroId, List<Integer> quyenIds) {
         String sqlDelete = "DELETE FROM vai_tro_quyen WHERE vai_tro_id = ?";
         String sqlInsert = "INSERT INTO vai_tro_quyen (vai_tro_id, quyen_id) VALUES (?, ?)";

@@ -11,14 +11,13 @@ import java.awt.*;
 public class LoaiDoUongPanel extends JPanel {
 
     private JTextField txtTenLoai;
-    private JButton btnThem, btnSua, btnXoa, btnLamMoi;
+    private JTextField txtTimKiem;
+    private JButton btnThem, btnSua, btnXoa, btnLamMoi, btnTim, btnReset;
     private JTable table;
     private DefaultTableModel tableModel;
-    private JTextField txtTimKiem;
-    private JButton btnTim;
+
     public LoaiDoUongPanel() {
         initUI();
-        // loadFakeData();
     }
 
     private void initUI() {
@@ -28,19 +27,36 @@ public class LoaiDoUongPanel extends JPanel {
 
         JLabel lblTitle = Theme.taoTieuDeTrang("QUẢN LÝ LOẠI ĐỒ UỐNG");
 
-        JPanel formPanel = new JPanel(new BorderLayout(10, 10));
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
+        JLabel lblTimKiem = Theme.taoNhan("Tìm tên loại:");
+        lblTimKiem.setIcon(IconHelper.icon("search"));
+        lblTimKiem.setIconTextGap(6);
 
-        JPanel inputPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+        txtTimKiem = new JTextField(18);
+        Theme.styleONhap(txtTimKiem);
 
-        inputPanel.add(Theme.taoNhan("Tên loại:"));
+        btnTim = new JButton("Tìm");
+        btnReset = new JButton("Reset");
+        Theme.styleNutPhu(btnTim);
+        Theme.styleNutNhat(btnReset);
+        btnTim.setIcon(IconHelper.icon("search"));
+        btnReset.setIcon(IconHelper.icon("refresh"));
+
+        searchPanel.add(lblTimKiem);
+        searchPanel.add(txtTimKiem);
+        searchPanel.add(btnTim);
+        searchPanel.add(btnReset);
+
+        JPanel inputPanel = new JPanel(new GridLayout(1, 2, 14, 14));
+        JLabel lblTenLoai = Theme.taoNhan("Tên loại:");
+        lblTenLoai.setIcon(IconHelper.icon("category"));
+        lblTenLoai.setIconTextGap(6);
+
         txtTenLoai = new JTextField();
         Theme.styleONhap(txtTenLoai);
-        inputPanel.add(txtTenLoai);
 
-        inputPanel.add(Theme.taoNhan("Tìm kiếm:"));
-        txtTimKiem = new JTextField();
-        Theme.styleONhap(txtTimKiem);
-        inputPanel.add(txtTimKiem);
+        inputPanel.add(lblTenLoai);
+        inputPanel.add(txtTenLoai);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
 
@@ -48,33 +64,31 @@ public class LoaiDoUongPanel extends JPanel {
         btnSua = new JButton("Sửa");
         btnXoa = new JButton("Xóa");
         btnLamMoi = new JButton("Làm mới");
-        btnTim = new JButton("Tìm");
         Theme.styleNutChinh(btnThem);
         Theme.styleNutPhu(btnSua);
         Theme.styleNutNguyHiem(btnXoa);
         Theme.styleNutNhat(btnLamMoi);
-        Theme.styleNutPhu(btnTim);
 
         btnThem.setIcon(IconHelper.icon("add"));
         btnSua.setIcon(IconHelper.icon("edit"));
         btnXoa.setIcon(IconHelper.icon("delete"));
         btnLamMoi.setIcon(IconHelper.icon("refresh"));
-        btnTim.setIcon(IconHelper.icon("search"));
 
         buttonPanel.add(btnThem);
         buttonPanel.add(btnSua);
         buttonPanel.add(btnXoa);
         buttonPanel.add(btnLamMoi);
-        buttonPanel.add(btnTim);
 
-        formPanel.add(inputPanel, BorderLayout.CENTER);
+        JPanel formPanel = new JPanel(new BorderLayout(0, 14));
+        formPanel.add(inputPanel, BorderLayout.NORTH);
         formPanel.add(buttonPanel, BorderLayout.SOUTH);
-        Theme.trongSuot(formPanel, inputPanel, buttonPanel);
+        Theme.trongSuot(formPanel, inputPanel, buttonPanel, searchPanel);
 
         JPanel top = new JPanel(new BorderLayout(0, 10));
         Theme.trongSuot(top);
         top.add(lblTitle, BorderLayout.NORTH);
-        top.add(formPanel, BorderLayout.CENTER);
+        top.add(searchPanel, BorderLayout.CENTER);
+        top.add(formPanel, BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
 
         String[] columns = {"ID", "Tên loại"};
@@ -82,118 +96,50 @@ public class LoaiDoUongPanel extends JPanel {
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
         Theme.styleBang(table);
+        Theme.themHieuUngHoverBang(table);
 
         JScrollPane scrollPane = new JScrollPane(table);
         Theme.styleScrollPane(scrollPane);
         add(scrollPane, BorderLayout.CENTER);
     }
 
-    private void loadFakeData() {
-        tableModel.addRow(new Object[]{1, "Cà phê"});
-        tableModel.addRow(new Object[]{2, "Trà sữa"});
-        tableModel.addRow(new Object[]{3, "Nước ép"});
-        tableModel.addRow(new Object[]{4, "Sinh tố"});
+    public JTextField getTxtTenLoai() {
+        return txtTenLoai;
     }
 
-    private void themLoai() {
-        String tenLoai = txtTenLoai.getText().trim();
-
-        if (tenLoai.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng nhập tên loại!");
-            return;
-        }
-
-        int id = tableModel.getRowCount() + 1;
-        tableModel.addRow(new Object[]{id, tenLoai});
-        lamMoi();
-    }
-
-    private void suaLoai() {
-        int row = table.getSelectedRow();
-
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn loại cần sửa!");
-            return;
-        }
-
-        String tenLoai = txtTenLoai.getText().trim();
-
-        if (tenLoai.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Tên loại không được rỗng!");
-            return;
-        }
-
-        tableModel.setValueAt(tenLoai, row, 1);
-        JOptionPane.showMessageDialog(this, "Cập nhật thành công!");
-    }
-
-    private void xoaLoai() {
-        int row = table.getSelectedRow();
-
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn loại cần xóa!");
-            return;
-        }
-
-        int confirm = JOptionPane.showConfirmDialog(
-                this,
-                "Bạn có chắc muốn xóa loại này?",
-                "Xác nhận",
-                JOptionPane.YES_NO_OPTION
-        );
-
-        if (confirm == JOptionPane.YES_OPTION) {
-            tableModel.removeRow(row);
-            lamMoi();
-        }
-    }
-
-    private void lamMoi() {
-        txtTenLoai.setText("");
-        table.clearSelection();
-    }
-
-    private void hienThiDongDuocChon() {
-        int row = table.getSelectedRow();
-
-        if (row == -1) {
-            return;
-        }
-
-        txtTenLoai.setText(tableModel.getValueAt(row, 1).toString());
-    }
-public JTextField getTxtTenLoai() {
-    return txtTenLoai;
-}
-
-public JButton getBtnThem() {
-    return btnThem;
-}
-
-public JButton getBtnSua() {
-    return btnSua;
-}
-
-public JButton getBtnXoa() {
-    return btnXoa;
-}
-
-public JButton getBtnLamMoi() {
-    return btnLamMoi;
-}
-
-public JTable getTable() {
-    return table;
-}
-
-public DefaultTableModel getTableModel() {
-    return tableModel;
-}
     public JTextField getTxtTimKiem() {
         return txtTimKiem;
     }
 
+    public JButton getBtnThem() {
+        return btnThem;
+    }
+
+    public JButton getBtnSua() {
+        return btnSua;
+    }
+
+    public JButton getBtnXoa() {
+        return btnXoa;
+    }
+
+    public JButton getBtnLamMoi() {
+        return btnLamMoi;
+    }
+
     public JButton getBtnTim() {
         return btnTim;
+    }
+
+    public JButton getBtnReset() {
+        return btnReset;
+    }
+
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
     }
 }

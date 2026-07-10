@@ -17,11 +17,8 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Điều khiển dialog "Thanh toán - Bàn ..." mở từ Sơ đồ bàn cho MỘT bàn cụ thể
- * (xem SoDoBanController#moThanhToanChoBan). Không có combo chọn hóa đơn - hóa
- * đơn "DangPhucVu" của đúng bàn đó được nạp thẳng từ DB qua chonHoaDonTheoBanId.
- */
+// Dialog thanh toán cho MỘT bàn cụ thể, không có combo chọn hóa đơn - nạp thẳng
+// hóa đơn DangPhucVu của bàn đó qua chonHoaDonTheoBanId
 public class ThanhToanController {
 
     private static final NumberFormat DINH_DANG_TIEN = NumberFormat.getInstance(Locale.US);
@@ -142,13 +139,8 @@ public class ThanhToanController {
         nhatKyDAO.insert(log);
     }
 
-    /**
-     * Đóng cửa sổ dialog chứa panel này (dùng cho cả nút "Đóng" và sau khi thanh toán
-     * thành công). Dialog do SoDoBanController tạo bằng JDialog chung, nên đóng qua
-     * Window ancestor thay vì giữ tham chiếu JDialog riêng - việc này cũng khiến lệnh
-     * gọi setVisible(true) (modal) ở SoDoBanController trả về ngay, nhờ đó Sơ đồ bàn
-     * và danh sách "đang phục vụ" tự động refresh() như đã có sẵn sau khi dialog đóng.
-     */
+    // Đóng qua Window ancestor (không giữ JDialog riêng) để setVisible(true) modal
+    // bên SoDoBanController trả về ngay, tự kích hoạt refresh() sau khi đóng
     private void dongDialog() {
         Window cuaSo = SwingUtilities.getWindowAncestor(view);
         if (cuaSo != null) {

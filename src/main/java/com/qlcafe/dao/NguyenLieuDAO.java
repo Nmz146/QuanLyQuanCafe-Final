@@ -228,11 +228,7 @@ public class NguyenLieuDAO {
         return false;
     }
 
-    /**
-     * Dùng cho nghiệp vụ nhập hàng (phiếu nhập) sau này: cộng thêm số lượng tồn kho,
-     * cập nhật giá nhập gần nhất, và tính lại trạng thái ngay trong câu lệnh SQL
-     * dựa trên tổng số lượng mới.
-     */
+    // Dùng cho phiếu nhập: cộng tồn kho + cập nhật giá nhập, trạng thái tính lại luôn trong SQL
     public boolean congThemSoLuongTon(int nguyenLieuId, double soLuongThem, double giaNhapMoi) {
         String sql = """
                 UPDATE nguyen_lieu
@@ -264,11 +260,7 @@ public class NguyenLieuDAO {
         return false;
     }
 
-    /**
-     * Điều chỉnh tồn kho theo delta (dương khi nhập thêm/hoàn tác xóa, âm khi hủy phiếu nhập)
-     * mà KHÔNG đổi giá nhập gần nhất - dùng khi xóa phiếu nhập để trả lại tồn kho đúng như trước
-     * khi phiếu đó được lưu.
-     */
+    // delta dương khi nhập thêm, âm khi hủy phiếu nhập - không đổi giá nhập gần nhất
     public boolean dieuChinhSoLuongTon(int nguyenLieuId, double delta) {
         String sql = """
                 UPDATE nguyen_lieu

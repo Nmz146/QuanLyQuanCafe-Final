@@ -4,6 +4,7 @@ import com.qlcafe.dao.LoaiDoUongDAO;
 import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.LoaiDoUong;
 import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.DoUongDataBus;
 import com.qlcafe.util.Session;
 import com.qlcafe.view.menu.LoaiDoUongPanel;
 
@@ -53,6 +54,10 @@ public class LoaiDoUongController {
             loadData();
         });
         view.getBtnTim().addActionListener(e -> timKiem());
+        view.getBtnReset().addActionListener(e -> {
+            view.getTxtTimKiem().setText("");
+            loadData();
+        });
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 hienThiDongDuocChon();
@@ -97,6 +102,7 @@ public class LoaiDoUongController {
             JOptionPane.showMessageDialog(view, "Thêm loại đồ uống thành công!");
             loadData();
             lamMoi();
+            DoUongDataBus.thongBaoThayDoi();
         } else {
             JOptionPane.showMessageDialog(view, "Lỗi");
         }
@@ -137,6 +143,7 @@ public class LoaiDoUongController {
             JOptionPane.showMessageDialog(view, "Cập nhật loại đồ uống thành công!");
             loadData();
             lamMoi();
+            DoUongDataBus.thongBaoThayDoi();
         } else {
             JOptionPane.showMessageDialog(view, "Lỗi");
         }
@@ -169,6 +176,7 @@ public class LoaiDoUongController {
                 JOptionPane.showMessageDialog(view, "Xóa loại đồ uống thành công!");
                 loadData();
                 lamMoi();
+                DoUongDataBus.thongBaoThayDoi();
             } else {
                 JOptionPane.showMessageDialog(
                         view,
@@ -178,10 +186,6 @@ public class LoaiDoUongController {
         }
     }
 
-//    private void lamMoi() {
-//        view.getTxtTenLoai().setText("");
-//        view.getTable().clearSelection();
-//    }
     private void lamMoi() {
         view.getTxtTenLoai().setText("");
         view.getTxtTimKiem().setText("");

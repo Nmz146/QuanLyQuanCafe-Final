@@ -286,3 +286,8 @@ VALUES
 (N'KH001', N'Nguyễn Văn Minh', N'0981111222', N'minh@gmail.com', N'Hà Nội', N'HoatDong', N'Khách hàng thân thiết'),
 (N'KH002', N'Trần Thị Lan', N'0983333444', N'lan@gmail.com', N'Hà Đông', N'HoatDong', N'Khách hàng mới');
 
+USE PTPMUD;
+GO
+
+
+

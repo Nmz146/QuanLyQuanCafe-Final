@@ -46,11 +46,7 @@ public class DoanhThuDAO {
         return tk;
     }
 
-    /**
-     * Toàn bộ đồ uống có phát sinh doanh thu trong khoảng thời gian (không giới hạn top N),
-     * kèm mã món/loại, sắp xếp giảm dần theo doanh thu - dùng cho tab "Theo đồ uống".
-     * Tỷ trọng % được tính ở tầng controller (cần biết tổng doanh thu toàn bộ trước).
-     */
+    // Không giới hạn top N, dùng cho tab "Theo đồ uống" - % tính ở tầng controller
     public List<TopDoUong> doanhThuTatCaDoUong(LocalDate tuNgay, LocalDate denNgay) {
         List<TopDoUong> list = new ArrayList<>();
 

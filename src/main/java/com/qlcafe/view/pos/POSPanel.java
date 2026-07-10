@@ -21,14 +21,8 @@ public class POSPanel extends JPanel {
     public POSPanel() {
         initUI();
     }
-    /**
-     * Bố cục: khối tiêu đề/hóa đơn/form chọn món (chiều cao cố định) nằm ở NORTH,
-     * bảng chi tiết hóa đơn nằm ở CENTER để nó chiếm phần không gian còn lại và
-     * co giãn đúng, thanh tổng tiền + hành động nằm ở SOUTH (chiều cao cố định).
-     * Bố cục cũ đặt form ở CENTER (được co giãn chiếm hết chỗ trống) và cả bảng
-     * lẫn nút bấm bị dồn vào SOUTH (chỉ được đúng bằng preferred size, rất nhỏ khi
-     * bảng đang rỗng) khiến bảng gần như biến mất / đè lên các thành phần khác.
-     */
+    // Form ở NORTH, bảng ở CENTER (để co giãn đúng), tổng tiền + nút ở SOUTH -
+    // trước đặt form ở CENTER khiến bảng bị dồn nhỏ/gần như biến mất khi rỗng
     private void initUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(20, 24, 20, 24));

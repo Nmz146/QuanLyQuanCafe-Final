@@ -2,10 +2,7 @@ package com.qlcafe.model;
 
 import java.time.LocalDateTime;
 
-/**
- * DTO chỉ dùng để hiển thị (không map trực tiếp 1 bảng), phục vụ khu vực
- * "Nhân viên đang phục vụ" thời gian thực trên Sơ đồ bàn.
- */
+// DTO chỉ dùng để hiển thị, không map trực tiếp 1 bảng - phục vụ Sơ đồ bàn
 public class NhanVienDangPhucVu {
     private String tenNhanVien;
     private String tenBan; // null/"" nếu là đơn mang đi

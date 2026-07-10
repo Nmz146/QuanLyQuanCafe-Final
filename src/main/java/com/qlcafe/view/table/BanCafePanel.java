@@ -18,7 +18,6 @@ public class BanCafePanel extends JPanel {
 
     public BanCafePanel() {
         initUI();
-//        loadFakeData();
     }
 
     private void initUI() {
@@ -100,23 +99,6 @@ public class BanCafePanel extends JPanel {
         JScrollPane scrollPane = new JScrollPane(table);
         Theme.styleScrollPane(scrollPane);
         add(scrollPane, BorderLayout.CENTER);
-
-//        btnThem.addActionListener(e -> themBan());
-//        btnSua.addActionListener(e -> suaBan());
-//        btnXoa.addActionListener(e -> xoaBan());
-//        btnLamMoi.addActionListener(e -> lamMoi());
-//
-//        table.getSelectionModel().addListSelectionListener(e -> {
-//            if (!e.getValueIsAdjusting()) {
-//                hienThiDongDuocChon();
-//            }
-//        });
-    }
-
-    private void loadFakeData() {
-        tableModel.addRow(new Object[]{1, "B01", "Bàn 1", "Tầng 1", 4, "Trống"});
-        tableModel.addRow(new Object[]{2, "B02", "Bàn 2", "Tầng 1", 4, "Đang sử dụng"});
-        tableModel.addRow(new Object[]{3, "B03", "Bàn 3", "Tầng 2", 6, "Đặt trước"});
     }
 
     private void themBan() {

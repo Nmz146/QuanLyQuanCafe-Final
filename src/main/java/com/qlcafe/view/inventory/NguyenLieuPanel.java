@@ -189,10 +189,7 @@ public class NguyenLieuPanel extends JPanel {
         return tableModel;
     }
 
-    /**
-     * Chế độ chỉ xem (dùng cho tài khoản Nhân viên): ẩn form nhập liệu và các nút
-     * Thêm/Sửa/Xóa, chỉ giữ lại tìm kiếm + bảng danh sách.
-     */
+    // Chỉ xem (tài khoản Nhân viên): ẩn form + nút Thêm/Sửa/Xóa, giữ tìm kiếm + bảng
     public void setCheDoChiXem(boolean chiXem) {
         formPanel.setVisible(!chiXem);
         buttonPanel.setVisible(!chiXem);

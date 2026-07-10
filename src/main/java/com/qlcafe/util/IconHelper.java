@@ -6,17 +6,9 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Nạp icon PNG từ classpath (src/main/resources/icons/) và tự resize về kích thước
- * chuẩn (mặc định 20x20) để dùng cho nút menu sidebar và các nút thao tác (Thêm/Sửa/
- * Xóa/Làm mới/Tìm/Thanh toán...). Các file icon gốc có dấu cách trong tên (vd.
- * "activity history.png", "restaurant table.png") đã được đổi thành
- * "activity_history.png"/"restaurant_table.png" khi copy vào resources - gọi
- * IconHelper bằng tên không dấu cách, không đuôi (vd. "activity_history").
- *
- * Nếu thiếu file icon (chưa copy/đặt sai tên), trả về null thay vì ném lỗi - nút vẫn
- * hoạt động bình thường, chỉ không có icon, để không làm sập giao diện.
- */
+// Nạp icon PNG từ resources/icons/ và tự resize về 20x20 mặc định. Gọi bằng tên file
+// không dấu cách, không đuôi (vd. "activity_history"). Thiếu file thì trả về null,
+// không ném lỗi, để nút vẫn hoạt động bình thường mà không có icon.
 public final class IconHelper {
 
     public static final int KICH_THUOC_MAC_DINH = 20;

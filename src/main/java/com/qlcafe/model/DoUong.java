@@ -13,6 +13,15 @@ public class DoUong {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String tenLoai;
+    private String hinhAnh;
+
+    public String getHinhAnh() {
+        return hinhAnh;
+    }
+
+    public void setHinhAnh(String hinhAnh) {
+        this.hinhAnh = hinhAnh;
+    }
 
     public String getTenLoai() {
         return tenLoai;

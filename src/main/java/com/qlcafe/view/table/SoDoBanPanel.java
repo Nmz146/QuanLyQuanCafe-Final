@@ -1,6 +1,7 @@
 package com.qlcafe.view.table;
 
 import com.qlcafe.model.BanCafe;
+import com.qlcafe.model.DatBan;
 import com.qlcafe.util.Theme;
 
 import javax.swing.*;
@@ -8,21 +9,22 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Sơ đồ bàn trực quan: mỗi bàn là 1 ô vẽ tay, màu theo trạng thái.
- * - Click vào bàn: báo cho controller (mở order / thanh toán / đổi trạng thái...).
- * - Kéo-thả bàn: đổi vị trí hiển thị, vị trí mới sẽ được lưu lại xuống DB qua controller.
- */
+// Mỗi bàn là 1 ô vẽ tay, màu theo trạng thái. Click báo controller, kéo-thả đổi vị trí (lưu qua controller)
 public class SoDoBanPanel extends JPanel {
 
-    public static final int TABLE_W = 130;
-    public static final int TABLE_H = 95;
+    public static final int TABLE_W = 150;
+    public static final int TABLE_H = 140;
     private static final int DRAG_THRESHOLD = 6;
+    private static final DateTimeFormatter DINH_DANG_GIO_HEN = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
     private List<BanCafe> danhSachBan = new ArrayList<>();
+    private Map<Integer, DatBan> datBanTheoBanId = new HashMap<>();
 
     private BanCafe banDangTuong = null;   // bàn đang được nhấn/kéo
     private int dragOffsetX, dragOffsetY;
@@ -117,6 +119,12 @@ public class SoDoBanPanel extends JPanel {
 
     public void setDanhSachBan(List<BanCafe> danhSachBan) {
         this.danhSachBan = danhSachBan;
+        repaint();
+    }
+
+    /** Bàn nào đang có đặt trước "DangCho" thì kèm tên khách/SĐT/giờ hẹn hiển thị trên card. */
+    public void setThongTinDatBan(Map<Integer, DatBan> datBanTheoBanId) {
+        this.datBanTheoBanId = datBanTheoBanId != null ? datBanTheoBanId : new HashMap<>();
         repaint();
     }
 
@@ -215,13 +223,26 @@ public class SoDoBanPanel extends JPanel {
 
         g2.setColor(Color.WHITE);
         g2.setFont(Theme.FONT_MENU.deriveFont(16f));
-        drawCenteredString(g2, ban.getTenBan(), x, y + 8, TABLE_W, 22);
+        drawCenteredString(g2, ban.getTenBan(), x, y + 6, TABLE_W, 20);
 
         g2.setFont(Theme.FONT_THUONG.deriveFont(12f));
-        drawCenteredString(g2, ban.getSucChua() + " chỗ", x, y + 34, TABLE_W, 18);
+        drawCenteredString(g2, ban.getSucChua() + " chỗ", x, y + 27, TABLE_W, 16);
 
         g2.setFont(Theme.FONT_MENU.deriveFont(12f));
-        drawCenteredString(g2, nhanTrangThai(ban.getTrangThai()), x, y + 60, TABLE_W, 18);
+        drawCenteredString(g2, nhanTrangThai(ban.getTrangThai()), x, y + 47, TABLE_W, 16);
+
+        DatBan datBan = datBanTheoBanId.get(ban.getBanId());
+        if ("DaDatTruoc".equals(ban.getTrangThai()) && datBan != null) {
+            int maxTextW = TABLE_W - 12;
+
+            g2.setFont(Theme.FONT_THUONG.deriveFont(11f));
+            drawCenteredString(g2, rutGon(g2, datBan.getTenKhach(), maxTextW), x, y + 68, TABLE_W, 15);
+            drawCenteredString(g2, rutGon(g2, datBan.getSoDienThoai(), maxTextW), x, y + 85, TABLE_W, 15);
+
+            String gioHen = datBan.getThoiGianDat() != null
+                    ? datBan.getThoiGianDat().format(DINH_DANG_GIO_HEN) : "";
+            drawCenteredString(g2, rutGon(g2, gioHen, maxTextW), x, y + 102, TABLE_W, 15);
+        }
     }
 
     private void drawCenteredString(Graphics2D g2, String text, int x, int y, int width, int height) {
@@ -229,5 +250,21 @@ public class SoDoBanPanel extends JPanel {
         int textX = x + (width - fm.stringWidth(text)) / 2;
         int textY = y + ((height - fm.getHeight()) / 2) + fm.getAscent();
         g2.drawString(text, textX, textY);
+    }
+
+    /** Rút gọn văn bản bằng dấu "..." nếu vượt quá bề rộng cho phép, tránh chữ bị cắt/tràn card. */
+    private String rutGon(Graphics2D g2, String text, int maxWidth) {
+        if (text == null) {
+            return "";
+        }
+        FontMetrics fm = g2.getFontMetrics();
+        if (fm.stringWidth(text) <= maxWidth) {
+            return text;
+        }
+        String rutGon = text;
+        while (rutGon.length() > 1 && fm.stringWidth(rutGon + "...") > maxWidth) {
+            rutGon = rutGon.substring(0, rutGon.length() - 1);
+        }
+        return rutGon + "...";
     }
 }

@@ -3,12 +3,8 @@ package com.qlcafe.util;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Băm mật khẩu bằng SHA-256. Các tài khoản seed cũ trong DB đang lưu mật khẩu dạng
- * plaintext (vd. "123456") - TaiKhoanDAO.login so sánh cả hai dạng (hash mới và
- * plaintext cũ) để không phá vỡ đăng nhập hiện có; tài khoản tạo/đổi mật khẩu mới
- * qua ứng dụng sẽ luôn được băm.
- */
+// Băm SHA-256. Tài khoản seed cũ còn lưu plaintext nên khop() so sánh cả 2 dạng,
+// tài khoản tạo/đổi mật khẩu mới qua app thì luôn được băm
 public class PasswordUtil {
 
     private PasswordUtil() {

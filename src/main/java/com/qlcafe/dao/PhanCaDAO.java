@@ -59,10 +59,7 @@ public class PhanCaDAO {
         return list;
     }
 
-    /**
-     * Danh sách nhân viên đang trong ca làm việc tại thời điểm hiện tại (dùng cho khu vực
-     * "Nhân viên đang phục vụ" hiển thị thời gian thực trên Sơ đồ bàn).
-     */
+    // Nhân viên đang trong ca tại thời điểm hiện tại, dùng cho Sơ đồ bàn
     public List<PhanCa> getDangTrongCaHomNay() {
         List<PhanCa> list = new ArrayList<>();
         String sql = SELECT_CHUNG + """

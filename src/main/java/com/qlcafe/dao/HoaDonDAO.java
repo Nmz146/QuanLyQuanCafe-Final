@@ -7,14 +7,34 @@ import com.qlcafe.util.DBConnection;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class HoaDonDAO {
 
-    /**
-     * Danh sách nhân viên đang phục vụ (có hóa đơn ở trạng thái DangPhucVu) kèm bàn họ đang xử lý.
-     * Dùng cho khu vực "Nhân viên đang phục vụ" hiển thị thời gian thực trên Sơ đồ bàn.
-     */
+    // Dùng để sơ đồ bàn tự sửa DangSuDung là trạng thái ưu tiên cao nhất
+    public Set<Integer> getBanIdDangPhucVu() {
+        Set<Integer> set = new HashSet<>();
+
+        String sql = "SELECT ban_id FROM hoa_don WHERE trang_thai = N'DangPhucVu' AND ban_id IS NOT NULL";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                set.add(rs.getInt("ban_id"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return set;
+    }
+
+    // Dùng cho khu vực "Nhân viên đang phục vụ" trên Sơ đồ bàn
     public List<NhanVienDangPhucVu> getDangPhucVuKemNhanVien() {
         List<NhanVienDangPhucVu> list = new ArrayList<>();
 
@@ -208,12 +228,8 @@ public class HoaDonDAO {
         return false;
     }
 
-    /**
-     * Lọc hóa đơn theo nhiều tiêu chí tùy chọn (truyền null để bỏ qua tiêu chí đó) - dùng chung
-     * cho cả màn "Hóa đơn" (chiLichSu=false, tất cả trạng thái, lọc theo thời gian mở) và
-     * "Lịch sử hóa đơn" (chiLichSu=true, chỉ DaThanhToan/DaHuy, lọc theo thời gian thanh toán).
-     * Luôn JOIN sang nhân viên để hiển thị tên thay vì tài khoản ID trần.
-     */
+    // Truyền null để bỏ qua tiêu chí đó. Dùng chung cho cả màn "Hóa đơn" (chiLichSu=false,
+    // lọc theo thời gian mở) và "Lịch sử hóa đơn" (chiLichSu=true, lọc theo thời gian thanh toán)
     public List<HoaDon> locHoaDon(boolean chiLichSu, LocalDate tuNgay, LocalDate denNgay,
                                    Integer nhanVienId, Integer banId) {
         return locHoaDon(chiLichSu, tuNgay, denNgay, nhanVienId, banId, null);

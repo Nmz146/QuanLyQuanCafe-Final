@@ -28,11 +28,7 @@ public class CaLamPanel extends JPanel {
         initUI();
     }
 
-    /**
-     * Bố cục: khối tiêu đề + form phân ca + nút hành động (chiều cao cố định) nằm ở
-     * NORTH, bảng phân ca nằm ở CENTER để co giãn chiếm phần không gian còn lại -
-     * tránh tình trạng form bị kéo giãn còn bảng bị dồn nhỏ/che khuất như trước.
-     */
+    // Form cố định ở NORTH, bảng ở CENTER để co giãn chiếm chỗ trống - tránh bảng bị dồn nhỏ
     private void initUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(new EmptyBorder(20, 24, 20, 24));
@@ -50,11 +46,7 @@ public class CaLamPanel extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
-    /**
-     * Tiêu đề + form (Nhân viên/Ca làm/Ngày làm/Ghi chú) xếp theo 4 hàng x 2 cột
-     * (thay vì 2 hàng x 4 cột trước đây) để mỗi combo/ô nhập có đủ chiều rộng,
-     * không bị cắt chữ ("Ca Chiều (12:00 - 18:00)", "3 - Nguyễn Văn An"...).
-     */
+    // Form xếp 4 hàng x 2 cột để mỗi ô đủ rộng, không cắt chữ như "Ca Chiều (12:00 - 18:00)"
     private JPanel taoKhuVucTieuDeVaForm() {
         JPanel khuVuc = new JPanel(new BorderLayout(0, 14));
         Theme.trongSuot(khuVuc);

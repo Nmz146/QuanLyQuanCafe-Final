@@ -2,6 +2,7 @@ package com.qlcafe.dao;
 
 import com.qlcafe.model.DoUong;
 import com.qlcafe.util.DBConnection;
+import com.qlcafe.util.HinhAnhDoUongHelper;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -14,7 +15,7 @@ public class DoUongDAO {
 
         String sql = """
             SELECT d.do_uong_id, d.ma_mon, d.ten_mon, d.loai_id, l.ten_loai,
-                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai,
+                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai, d.hinh_anh,
                    d.created_at, d.updated_at
             FROM do_uong d
             JOIN loai_do_uong l ON d.loai_id = l.loai_id
@@ -26,30 +27,7 @@ public class DoUongDAO {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                DoUong du = new DoUong();
-
-                du.setDoUongId(rs.getInt("do_uong_id"));
-                du.setMaMon(rs.getString("ma_mon"));
-                du.setTenMon(rs.getString("ten_mon"));
-                du.setLoaiId(rs.getInt("loai_id"));
-                du.setTenLoai(rs.getString("ten_loai"));
-                du.setDonGia(rs.getDouble("don_gia"));
-                du.setDonViTinh(rs.getString("don_vi_tinh"));
-                du.setMoTa(rs.getString("mo_ta"));
-                du.setTrangThai(rs.getString("trang_thai"));
-
-                Timestamp created = rs.getTimestamp("created_at");
-                Timestamp updated = rs.getTimestamp("updated_at");
-
-                if (created != null) {
-                    du.setCreatedAt(created.toLocalDateTime());
-                }
-
-                if (updated != null) {
-                    du.setUpdatedAt(updated.toLocalDateTime());
-                }
-
-                list.add(du);
+                list.add(anhXaDong(rs));
             }
 
         } catch (Exception e) {
@@ -59,12 +37,71 @@ public class DoUongDAO {
         return list;
     }
 
+    /** Chỉ lấy đồ uống đang bán (ConBan) - dùng cho Menu đồ uống dạng thẻ. */
+    public List<DoUong> getDangBan() {
+        List<DoUong> list = new ArrayList<>();
+
+        String sql = """
+            SELECT d.do_uong_id, d.ma_mon, d.ten_mon, d.loai_id, l.ten_loai,
+                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai, d.hinh_anh,
+                   d.created_at, d.updated_at
+            FROM do_uong d
+            JOIN loai_do_uong l ON d.loai_id = l.loai_id
+            WHERE d.trang_thai = N'ConBan'
+            ORDER BY d.loai_id ASC, d.ten_mon ASC
+            """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(anhXaDong(rs));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return list;
+    }
+
+    private DoUong anhXaDong(ResultSet rs) throws SQLException {
+        DoUong du = new DoUong();
+
+        du.setDoUongId(rs.getInt("do_uong_id"));
+        du.setMaMon(rs.getString("ma_mon"));
+        du.setTenMon(rs.getString("ten_mon"));
+        du.setLoaiId(rs.getInt("loai_id"));
+        du.setTenLoai(rs.getString("ten_loai"));
+        du.setDonGia(rs.getDouble("don_gia"));
+        du.setDonViTinh(rs.getString("don_vi_tinh"));
+        du.setMoTa(rs.getString("mo_ta"));
+        du.setTrangThai(rs.getString("trang_thai"));
+
+        String hinhAnh = rs.getString("hinh_anh");
+        du.setHinhAnh((hinhAnh == null || hinhAnh.isBlank()) ? HinhAnhDoUongHelper.ANH_MAC_DINH : hinhAnh);
+
+        Timestamp created = rs.getTimestamp("created_at");
+        Timestamp updated = rs.getTimestamp("updated_at");
+
+        if (created != null) {
+            du.setCreatedAt(created.toLocalDateTime());
+        }
+
+        if (updated != null) {
+            du.setUpdatedAt(updated.toLocalDateTime());
+        }
+
+        return du;
+    }
+
 
     public boolean insert(DoUong du) {
         String sql = """
                 INSERT INTO do_uong
-                (ma_mon, ten_mon, loai_id, don_gia, don_vi_tinh, mo_ta, trang_thai)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (ma_mon, ten_mon, loai_id, don_gia, don_vi_tinh, mo_ta, trang_thai, hinh_anh)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (Connection conn = DBConnection.getConnection();
@@ -77,6 +114,7 @@ public class DoUongDAO {
             ps.setString(5, du.getDonViTinh());
             ps.setString(6, du.getMoTa());
             ps.setString(7, du.getTrangThai());
+            ps.setString(8, chuanHoaTenAnh(du.getHinhAnh()));
 
             return ps.executeUpdate() > 0;
 
@@ -97,6 +135,7 @@ public class DoUongDAO {
                     don_vi_tinh = ?,
                     mo_ta = ?,
                     trang_thai = ?,
+                    hinh_anh = ?,
                     updated_at = GETDATE()
                 WHERE do_uong_id = ?
                 """;
@@ -111,7 +150,8 @@ public class DoUongDAO {
             ps.setString(5, du.getDonViTinh());
             ps.setString(6, du.getMoTa());
             ps.setString(7, du.getTrangThai());
-            ps.setInt(8, du.getDoUongId());
+            ps.setString(8, chuanHoaTenAnh(du.getHinhAnh()));
+            ps.setInt(9, du.getDoUongId());
 
             return ps.executeUpdate() > 0;
 
@@ -120,6 +160,10 @@ public class DoUongDAO {
         }
 
         return false;
+    }
+
+    private String chuanHoaTenAnh(String hinhAnh) {
+        return (hinhAnh == null || hinhAnh.isBlank()) ? HinhAnhDoUongHelper.ANH_MAC_DINH : hinhAnh.trim();
     }
 
     public boolean delete(int doUongId) {
@@ -143,7 +187,7 @@ public List<DoUong> searchByName(String keyword) {
 
     String sql = """
             SELECT d.do_uong_id, d.ma_mon, d.ten_mon, d.loai_id, l.ten_loai,
-                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai,
+                   d.don_gia, d.don_vi_tinh, d.mo_ta, d.trang_thai, d.hinh_anh,
                    d.created_at, d.updated_at
             FROM do_uong d
             JOIN loai_do_uong l ON d.loai_id = l.loai_id
@@ -158,30 +202,7 @@ public List<DoUong> searchByName(String keyword) {
 
         try (ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                DoUong du = new DoUong();
-
-                du.setDoUongId(rs.getInt("do_uong_id"));
-                du.setMaMon(rs.getString("ma_mon"));
-                du.setTenMon(rs.getString("ten_mon"));
-                du.setLoaiId(rs.getInt("loai_id"));
-                du.setTenLoai(rs.getString("ten_loai"));
-                du.setDonGia(rs.getDouble("don_gia"));
-                du.setDonViTinh(rs.getString("don_vi_tinh"));
-                du.setMoTa(rs.getString("mo_ta"));
-                du.setTrangThai(rs.getString("trang_thai"));
-
-                Timestamp created = rs.getTimestamp("created_at");
-                Timestamp updated = rs.getTimestamp("updated_at");
-
-                if (created != null) {
-                    du.setCreatedAt(created.toLocalDateTime());
-                }
-
-                if (updated != null) {
-                    du.setUpdatedAt(updated.toLocalDateTime());
-                }
-
-                list.add(du);
+                list.add(anhXaDong(rs));
             }
         }
 

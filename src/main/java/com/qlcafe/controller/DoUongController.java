@@ -6,11 +6,15 @@ import com.qlcafe.dao.NhatKyHoatDongDAO;
 import com.qlcafe.model.DoUong;
 import com.qlcafe.model.LoaiDoUong;
 import com.qlcafe.model.NhatKyHoatDong;
+import com.qlcafe.util.DoUongDataBus;
+import com.qlcafe.util.HinhAnhDoUongHelper;
 import com.qlcafe.util.Session;
 import com.qlcafe.view.menu.DoUongPanel;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +27,7 @@ public class DoUongController {
     private final NhatKyHoatDongDAO nhatKyDAO;
 
     private final Map<Integer, String> mapLoaiIdTen = new HashMap<>();
+    private List<DoUong> danhSachHienThi = new ArrayList<>();
 
     public DoUongController(DoUongPanel view) {
         this.view = view;
@@ -67,6 +72,7 @@ public class DoUongController {
             loadData();
         });
         view.getBtnTim().addActionListener(e -> timKiem());
+        view.getBtnChonAnh().addActionListener(e -> chonAnh());
 
         view.getTable().getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
@@ -95,9 +101,9 @@ public class DoUongController {
         DefaultTableModel model = view.getTableModel();
         model.setRowCount(0);
 
-        List<DoUong> danhSach = doUongDAO.getAll();
+        danhSachHienThi = doUongDAO.getAll();
 
-        for (DoUong du : danhSach) {
+        for (DoUong du : danhSachHienThi) {
             String tenLoai = mapLoaiIdTen.getOrDefault(
                     du.getLoaiId(),
                     String.valueOf(du.getLoaiId())
@@ -158,6 +164,7 @@ public class DoUongController {
         du.setTrangThai(chuyenTrangThaiSangDB(
                 view.getCboTrangThai().getSelectedItem().toString()
         ));
+        du.setHinhAnh(view.getTenFileAnhHienTai());
 
         boolean result = doUongDAO.insert(du);
 
@@ -166,6 +173,7 @@ public class DoUongController {
             JOptionPane.showMessageDialog(view, "Thêm đồ uống thành công!");
             loadData();
             lamMoiForm();
+            DoUongDataBus.thongBaoThayDoi();
         } else {
             JOptionPane.showMessageDialog(view, "Thêm đồ uống thất bại!");
         }
@@ -227,6 +235,7 @@ public class DoUongController {
         du.setTrangThai(chuyenTrangThaiSangDB(
                 view.getCboTrangThai().getSelectedItem().toString()
         ));
+        du.setHinhAnh(view.getTenFileAnhHienTai());
 
         boolean result = doUongDAO.update(du);
 
@@ -235,6 +244,7 @@ public class DoUongController {
             JOptionPane.showMessageDialog(view, "Cập nhật đồ uống thành công!");
             loadData();
             lamMoiForm();
+            DoUongDataBus.thongBaoThayDoi();
         } else {
             JOptionPane.showMessageDialog(view, "Cập nhật đồ uống thất bại!");
         }
@@ -267,6 +277,7 @@ public class DoUongController {
                 JOptionPane.showMessageDialog(view, "Xóa đồ uống thành công!");
                 loadData();
                 lamMoiForm();
+                DoUongDataBus.thongBaoThayDoi();
             } else {
                 JOptionPane.showMessageDialog(
                         view,
@@ -290,14 +301,14 @@ public class DoUongController {
         DefaultTableModel model = view.getTableModel();
         model.setRowCount(0);
 
-        List<DoUong> danhSach = doUongDAO.searchByName(keyword);
+        danhSachHienThi = doUongDAO.searchByName(keyword);
 
-        if (danhSach.isEmpty()) {
+        if (danhSachHienThi.isEmpty()) {
             JOptionPane.showMessageDialog(view, "Không tìm thấy món!");
             return;
         }
 
-        for (DoUong du : danhSach) {
+        for (DoUong du : danhSachHienThi) {
             String tenLoai = mapLoaiIdTen.getOrDefault(
                     du.getLoaiId(),
                     String.valueOf(du.getLoaiId())
@@ -328,6 +339,27 @@ public class DoUongController {
 
         view.getCboTrangThai().setSelectedIndex(0);
         view.getTable().clearSelection();
+        view.setAnhDaChon(HinhAnhDoUongHelper.ANH_MAC_DINH);
+    }
+
+    /** Mở hộp thoại chọn ảnh (png/jpg/jpeg), copy vào resources/images/drinks rồi cập nhật preview. */
+    private void chonAnh() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Chọn ảnh đồ uống");
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "Hình ảnh (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
+
+        int ketQua = chooser.showOpenDialog(view);
+        if (ketQua != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        try {
+            String tenFile = HinhAnhDoUongHelper.copyVaoThuMuc(chooser.getSelectedFile());
+            view.setAnhDaChon(tenFile);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(view, "Không thể sao chép ảnh: " + ex.getMessage());
+        }
     }
 
     private void hienThiDongDuocChon() {
@@ -344,6 +376,14 @@ public class DoUongController {
         view.getTxtDonGia().setText(model.getValueAt(row, 4).toString());
         view.getTxtDonViTinh().setText(model.getValueAt(row, 5).toString());
         view.getCboTrangThai().setSelectedItem(model.getValueAt(row, 6).toString());
+
+        int doUongId = Integer.parseInt(model.getValueAt(row, 0).toString());
+        String hinhAnh = danhSachHienThi.stream()
+                .filter(du -> du.getDoUongId() == doUongId)
+                .map(DoUong::getHinhAnh)
+                .findFirst()
+                .orElse(HinhAnhDoUongHelper.ANH_MAC_DINH);
+        view.setAnhDaChon(hinhAnh);
 
         String tenLoai = model.getValueAt(row, 3).toString();
         chonLoaiTheoTen(tenLoai);
